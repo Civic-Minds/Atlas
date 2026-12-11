@@ -63,8 +63,10 @@ export const VIOLATION_PERCENT = 0.05;
 /** INTERNAL: the tiers at or under this many minutes take the frequent share (10%); the rest take VIOLATION_PERCENT. */
 const FREQUENT_SHARE_TIER_MAX = FREQUENT_MINUTES;
 const FREQUENT_VIOLATION_PERCENT = 0.10;
+/** The near-miss share for any frequency, by the same split as the tiers' (CIV-4813: route_standards' stated "every 12"). */
+export const violationShareFor = (minutes: number): number => (minutes <= FREQUENT_SHARE_TIER_MAX ? FREQUENT_VIOLATION_PERCENT : VIOLATION_PERCENT);
 export const VIOLATION_PERCENT_BY_TIER: Readonly<Record<number, number>> = Object.fromEntries(
-  TIER_MAXES.map(t => [t, t <= FREQUENT_SHARE_TIER_MAX ? FREQUENT_VIOLATION_PERCENT : VIOLATION_PERCENT]),
+  TIER_MAXES.map(t => [t, violationShareFor(t)]),
 );
 /** Never more near misses than this, whatever the share allows. */
 export const MAX_NEAR_MISSES = 3;
@@ -91,7 +93,7 @@ export const GRACE_FLOOR_MIN_GAPS = 8;
 export const EDGE_GAP_ALLOWANCE_MINUTES = 10;
 
 
-/** CIV-238: the bit a public grade has in a route's edge-wait mask (pipeline/edgeWaits.ts), or null for any other number. */
+/** CIV-238: the bit a public grade has in a route's edge-wait mask (shared/edgeWaits.ts), or null for any other number. */
 export function edgeWaitBit(grade: number): number | null {
   const i = PUBLIC_TIER_MAXES.indexOf(grade);
   return i < 0 ? null : 2 ** i;

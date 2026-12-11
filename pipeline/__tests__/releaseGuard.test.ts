@@ -173,10 +173,12 @@ describe('tile rules fingerprint', () => {
   // CIV-4820 skips partial-weekday rows in clearTooFewNoStretchPeriods. No version bump: on today's releases those rows read
   // 0 trips and never took part, so every tile value evaluates as before; the newer one-trip rows evaluate as main did. Hash only.
   // CIV-5044 moves build-pmtiles' Feature/FeatureCollection types to pmtilesFeatures.ts (types only, no tile value). Hash only.
+  // CIV-4813 moves edgeWaits.ts and tierDeterminer.ts from pipeline/ to shared/ (file move, no tile value); only
+  // pmtilesProps.ts' comment naming edgeWaits' path changes here. Hash only.
   it('changes only together with a deliberate TILE_RULES_VERSION decision', () => {
     expect({ version: TILE_RULES_VERSION, fingerprint: tileRulesFingerprint() }).toEqual({
       version: 7,
-      fingerprint: '1f754c575f9fa3e0d0af337086e4a1a4f29eec0ee85e17f9d04dc04367587d69',
+      fingerprint: 'ac5986c2d75499b82b002faab4d5c41f25ffb91e238021b4ff54a3ab890558c7',
     });
   });
 });

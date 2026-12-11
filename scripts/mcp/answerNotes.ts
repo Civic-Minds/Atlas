@@ -5,6 +5,7 @@
  * notes from being typed inline in scripts/mcp.
  */
 import { headwayEvery, headwayEveryList, headwayOrBetter } from '../../shared/headwayText';
+import { clockTime } from '../../shared/timeText';
 import { STUDIO_TARGETS } from '../../shared/studioVehicles';
 import { LIVE_STALE_SEC } from '../../shared/rules/live';
 import { joinList } from '../../shared/overflowText';
@@ -252,10 +253,17 @@ export const MCP_ANSWER_NOTES = {
     wait == null ? `${period}: no regular frequency (${shown}), so it does not meet ${headwayEvery(every)}`
     : leftOut ? `${period}: ${wait} typical wait is within ${headwayEvery(every)}, but the map's filter leaves it out because some waits in the period run longer (${shown})`
     : `${period}: ${wait} (${shown}), not ${headwayOrBetter(every)}`,
-  routeStandardsPeriods: (every: number, periods: string, span: string) => `Tested against ${headwayOrBetter(every)} in these Atlas periods, which stand for ${span}: ${periods}. A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it, so the two never disagree.`,
-  routeStandardsSpanEdge: (edge: string) => `Atlas grades whole parts of the day, so ${edge} overlap the span only in part and are not tested: nothing here says whether service runs as often as asked in the part inside the span. Each route's first and last trip are given instead, and a route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses; that is information, not a fail.`,
-  routeStandardsEdgeWaitsUnchecked: (tiers: readonly number[]) => `First and last waits aren't checked for this value: Atlas grades them only for ${headwayEveryList(tiers, 'comma').replace(/, (\d+)$/, ' and $1')}.`,
-  routeStandardsPartPeriods: (periods: readonly string[]) => `${joinList(periods)} ${periods.length > 1 ? 'are' : 'is'} only partly inside the span and ${periods.length > 1 ? "aren't" : "isn't"} tested.`,
+  routeStandardsPeriods: (every: number, periods: string, span: string, edgesRead = false) => `Tested against ${headwayOrBetter(every)} in these Atlas periods, which stand for ${span}: ${periods}. A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it. ${edgesRead
+    // CIV-4813 (#1512): the one place the two differ on purpose, said where it applies; the routes running are counted alike.
+    ? `On top of that, each route's first and last waits count here (for a frequency the map doesn't grade, or at the span's own edges), so a route listed as "Last wait" or "First wait" fails here though routes_at_frequency lists it as meeting. The routes running are counted the same way in both.`
+    : 'Each period passes or fails exactly as routes_at_frequency reads it, and the routes running are counted the same way.'}`,
+  routeStandardsSpanEdge: (edge: string) => `Atlas grades whole parts of the day, so ${edge} overlap the span only in part and their frequency there is not graded. Their part inside the span is checked for its first or last wait only (CIV-4813): a route fails when the wait from the span's opening to its first trip, or from its last trip to the span's close, breaks the standard under Atlas's first- and last-wait rule, read from the route's trip start times in both directions together. Each route's first and last trip are given too; startsAfterSpanOpens and endsBeforeSpanCloses name the routes whose first or last trip falls inside the span, for information.`,
+  routeStandardsEdgeWaitsUnchecked: (count: number) => `First and last waits couldn't be checked for ${count === 1 ? '1 route' : `${count} routes`}: Atlas has no published timetable for them here, so only their period figures were tested.`,
+  /** CIV-4813: a first or last wait that breaks the standard, with the trip and the edge it is measured to. */
+  routeStandardsEdgeMiss: (m: { side: 'open' | 'close'; wait: number; trip: number | null; window: { start: number; end: number } }, every: number, of: string) => m.side === 'close'
+    ? `Last wait: ${m.wait} min from the last trip (${clockTime(m.trip ?? m.window.start)}) to ${clockTime(m.window.end)}, the end of ${of}, which breaks ${headwayOrBetter(every)} under Atlas's first- and last-wait rule`
+    : `First wait: ${m.wait} min from ${clockTime(m.window.start)}, the start of ${of}, to the first trip (${clockTime(m.trip ?? m.window.end)}), which breaks ${headwayOrBetter(every)} under Atlas's first- and last-wait rule`,
+  routeStandardsPartPeriods: (periods: readonly string[]) => `${joinList(periods)} ${periods.length > 1 ? 'are' : 'is'} only partly inside the span: its frequency there isn't graded, but the wait to the span's edge is checked.`,
   routeStandardsWhole: 'No Atlas period lies wholly inside the span, so the periods it overlaps are tested whole.',
   routeStandardsPeriodsOnly: 'The span is the hours of the periods asked for. Each period counts its first and last waits under Atlas\'s rule (a service edge gets one allowance), as in routes_at_frequency. A route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses, for information.',
   routeStandardsTotals: (tested: number, pass: number, fail: number, notRunning: number, onDay: number) => `${pass} pass and ${fail} fail, ${tested} routes running in these periods; ${notRunning} of the ${onDay} routes on this day have no service in them and are not counted. Pass plus fail is the routes running.`,

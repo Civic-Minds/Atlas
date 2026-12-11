@@ -1,6 +1,6 @@
-import { DayName } from '../types/gtfs';
-import { TIER_MAXES } from '../shared/rules/frequency.js';
-import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MAX_NEAR_MISSES, VIOLATION_PERCENT } from '../shared/rules/frequency.js';
+import { DayName } from './dayTypes.js';
+import { TIER_MAXES } from './rules/frequency.js';
+import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MAX_NEAR_MISSES, VIOLATION_PERCENT } from './rules/frequency.js';
 
 export type TierDeterminerContext = {
     rawDepartureTimes: readonly number[];

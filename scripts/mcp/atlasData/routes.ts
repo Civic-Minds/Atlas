@@ -1,6 +1,8 @@
 import { routeName as mapRouteName } from '../routeName';
 import type { McpAgency, McpFeature, PeriodFigure, RouteSummary } from '../../../shared/mcpStore';
-import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, type PeriodKey } from '../../../shared/config';
+import { PERIOD_KEYS, PERIOD_LABELS, PERIOD_MINUTES, formatPeriodRange, periodWithHours, type PeriodKey } from '../../../shared/config';
+import { edgeWaitBit } from '../../../shared/rules/frequency';
+import { standardEdgeMisses } from './standardEdges';
 import { headwayEvery } from '../../../shared/headwayText';
 import { MCP_ANSWER_NOTES as N } from '../answerNotes';
 import { DAY_TYPES, type DayType } from '../../../shared/rules/days';
@@ -363,6 +365,13 @@ export function periodsForSpan(span: { start: number; end: number }): { tested: 
   return inside.length ? { tested: inside, edge: overlap.filter(k => !inside.includes(k)), wholeOverlap: false } : { tested: overlap, edge: [], wholeOverlap: true };
 }
 
+/** CIV-4813: what an edge window's edge is the edge of, for a miss's words: the span where it is the span's own edge, else the period. */
+function periodOfWindow(w: { start: number; end: number }, span: { start: number; end: number } | null): string {
+  if (span && (w.start === span.start || w.end === span.end) && !PERIOD_KEYS.some(k => PERIOD_MINUTES[k].start === w.start && PERIOD_MINUTES[k].end === w.end)) return 'the span';
+  const k = PERIOD_KEYS.find(p => PERIOD_MINUTES[p].start === w.start && PERIOD_MINUTES[p].end === w.end);
+  return k ? periodWithHours(k) : 'the span';
+}
+
 /**
  * CIV-4787 (route_standards): each route on a day against "every N min or better" in the tested periods. A period passes
  * exactly as routes_at_frequency's does (the map's filter, figurePasses, and the shown figure, shownMeets), so the two
@@ -371,12 +380,17 @@ export function periodsForSpan(span: { start: number; end: number }): { tested: 
  * that starts after the span opens or ends before it closes is named, never failed for it. Routes with no service in any
  * tested period are counted apart, so pass + fail is the routes running.
  */
-export async function routeStandards(agency: CatalogAgency, day: DayType, periods: readonly PeriodKey[], every: number, span: { start: number; end: number } | null, spanOf: (r: RouteSummary) => Promise<RouteSummary['span']> = async r => r.span) {
+export async function routeStandards(agency: CatalogAgency, day: DayType, periods: readonly PeriodKey[], every: number, span: { start: number; end: number } | null, spanOf: (r: RouteSummary) => Promise<RouteSummary['span']> = async r => r.span,
+  /** CIV-4813: a route's trip starts on the day, for its first and last waits (null where the agency has no timetable). */
+  startsOf: (r: RouteSummary) => Promise<readonly number[] | null> = async () => null) {
   const open = span?.start ?? Math.min(...periods.map(k => PERIOD_MINUTES[k].start));
   const close = span?.end ?? Math.max(...periods.map(k => PERIOD_MINUTES[k].end));
   const list = await routeList(agency, day);
   const rows = [];
   const notRunning: string[] = [];
+  // CIV-4813: first and last waits the map's filter doesn't already count: a frequency it doesn't grade, or a cut part of a period.
+  const edgesToRead = edgeWaitBit(every) == null || (span != null && (span.start < Math.min(...periods.map(k => PERIOD_MINUTES[k].start)) || span.end > Math.max(...periods.map(k => PERIOD_MINUTES[k].end))));
+  let edgesUnread = 0;
   const someTripsOnly: string[] = [];
   for (const r of list) {
     const figs = periods.map(k => ({ k, f: r.figures[k] }));
@@ -398,6 +412,11 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
       if (!meets) why.push(N.routeStandardsMiss(f.period, every, f.waitMinutes != null ? headwayEvery(f.waitMinutes) : null, f.shown, leftOutByRule(f, every)));
       return { period: f.period, hours: formatPeriodRange(k), waitMinutes: f.waitMinutes, shown: f.shown, meets };
     });
+    if (edgesToRead) {
+      const starts = await startsOf(r);
+      if (!starts?.length) edgesUnread++;
+      else for (const m of standardEdgeMisses(starts, periods, every, span)) why.push(N.routeStandardsEdgeMiss(m, every, periodOfWindow(m.window, span)));
+    }
     rows.push({
       route: r.name, name: mapRouteName(agency, r.name, r.longName), mode: r.mode, result: why.length ? 'fail' as const : 'pass' as const,
       ...(why.length ? { why } : {}), periods: tested, first: firstText, last: lastText,
@@ -405,7 +424,7 @@ export async function routeStandards(agency: CatalogAgency, day: DayType, period
     });
   }
   rows.sort((a, b) => compareRouteNumber(a.route, b.route, a.name, b.name));
-  return { routesOnDay: list.length, rows, notRunning, someTripsOnly, open, close };
+  return { routesOnDay: list.length, rows, notRunning, someTripsOnly, open, close, edgesRead: edgesToRead, edgesUnread };
 }
 
 /**

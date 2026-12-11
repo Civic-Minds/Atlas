@@ -9,7 +9,7 @@ import { stopMatchText } from '../../shared/stopNameText';
 import { headwayAmount, headwayEvery, headwayEveryList } from '../../shared/headwayText';
 import { frequencyShown, frequencyText } from '../../shared/frequencyDisplay';
 import { metresBetween } from '../../shared/geoDistance';
-import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../../shared/timetable';
+import { tripsBetween, departuresFrom, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, dayStartsOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../../shared/timetable';
 import { periodWithHours } from '../../shared/config';
 import { TIME_PERIODS } from '../../shared/rules/periods';
 import { feedPlaceName } from '../../shared/nameCase';
@@ -109,6 +109,15 @@ export async function routeFirstDeparture(slug: string, routeIds: readonly strin
   return index
     ? { first: firstDepartureOf(index, routeIds, day), mayBeNightTail: firstStartMayBeNightTail(index, routeIds, day), dayFirst: dayFirstStartOf(index, routeIds, day) }
     : { first: null, mayBeNightTail: false, dayFirst: null };
+}
+
+/**
+ * CIV-4813: every trip start of a route on a day type from the published timetable, both directions together, sorted; null
+ * when the agency has no timetable here. route_standards reads its first and last waits from these.
+ */
+export async function routeTripStarts(slug: string, routeIds: readonly string[], day: DayType): Promise<number[] | null> {
+  const index = (await currentStore().timetableIndex?.(slug)) ?? null;
+  return index ? dayStartsOf(index, routeIds, day).sort((a, b) => a - b) : null;
 }
 
 /**
