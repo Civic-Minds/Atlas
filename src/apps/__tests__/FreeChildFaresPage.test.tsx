@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MISSING_VALUE } from '../../../shared/missingValue';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import FreeChildFaresPage from '../FreeChildFaresPage';
 import ResearchPage from '../ResearchPage';
-import { AIRPORT_STORY_DRAFT } from '../../../shared/researchStories';
+
+// CIV-5082: drafts load from the Atlas-Editorial checkout, which CI doesn't have: one stand-in draft, as a story's index.ts gives it.
+vi.mock('virtual:research-drafts', () => ({
+  RESEARCH_EDITORIAL_DRAFTS: [{ order: 1, href: '/research/airports/story', Icon: () => null, kind: 'Story', title: 'Is there a bus when you land?', Component: () => null, index: { line: 'A stand-in line.', date: '2026-11-14' } }],
+  EDITORIAL_DRAFTS_MISSING: false,
+}));
 
 
 /** The Research page's cards: CIV-4897's dev-only "Every Study" list links the same pages again, below the grid. */
@@ -142,11 +147,13 @@ describe('Free child fares (CIV-1149)', () => {
   it('lists draft stories after the published ones with a Draft tag, on the dev server only (CIV-1550)', () => {
     render(<ResearchPage />);
     const links = cardLinks();
-    const draft = cardLink(new RegExp(AIRPORT_STORY_DRAFT.cardTitle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')); // CIV-5007: the card reads the story's title
+    const draft = cardLink(/Is there a bus when you land\?/i); // the stand-in draft's title
     expect(links.indexOf(draft)).toBe(links.indexOf(cardLink(/Free child fares/i)) + 1);
     expect(draft).toHaveAttribute('href', '/research/airports/story');
     expect(draft).toHaveTextContent(/^DraftStory/);
     expect(cardLink(/Free child fares/i)).not.toHaveTextContent('Draft');
+    // CIV-5082: its index line comes from the draft, beside the studies Atlas lists.
+    expect(screen.getByText('A stand-in line.')).toBeInTheDocument();
   });
 
   it('maps each state and province as a square tile: its most common free age, a tie as Mix, few agencies dashed (CIV-1282)', () => {

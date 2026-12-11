@@ -38,9 +38,7 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   'shared/liveWording.ts': { 'definition': 1 },
   'shared/nightService.ts': { 'scale-array': 1 },
   // Not a period value: a bus time (2:33 AM) in the story's placeholder.
-  'src/apps/AirportStory.tsx': { 'period-minutes': 1 },
   // CIV-4885: the airport story's invisible hit and casing paints, its grey dots and white rings, and CSS-lookup fallbacks.
-  'src/components/AirportStoryMap.tsx': { 'colour': 6 },
   // CIV-4885: the export's own route casing, light and dark (the export has its own paper palette, mapExport.ts).
   'src/components/Interval/map/useMapExport.ts': { 'colour': 1 },
   // CIV-4885: invisible hit-layer paints (#000 at opacity 0) and the debug highlight palette, not colours anyone reads.

@@ -1,32 +1,22 @@
-import React from 'react';
-import { BookOpen, Clock, Plane, Ticket, Timer } from 'lucide-react';
+import type React from 'react';
 import type { ResearchEntry } from '../data/research';
-import { AIRPORT_STORY_DRAFT, FARE_BUYS_DRAFT, FARE_FREE_DRAFT, FREQUENT_MEANS_DRAFT, LATE_STORY_DRAFT, WAIT_BANDS_DRAFT } from '../../shared/researchStories';
+import { EDITORIAL_DRAFTS_MISSING, RESEARCH_EDITORIAL_DRAFTS } from 'virtual:research-drafts';
 
 /**
- * A research story still being built: main.tsx registers its route and the /research index shows its card with a "Draft" tag,
- * both on the dev server only (CIV-1550). A new draft is added here once; when it is published it moves to RESEARCH.
+ * A research story still being built (CIV-1550): main.tsx registers its route and the /research index shows its card with a
+ * "Draft" tag, on the dev server only. CIV-5082: drafts live only in the private Atlas-Editorial repo (site/stories/<slug>/,
+ * whose index.ts default-exports one of these); scripts/editorialDrafts.ts loads them from a local checkout on the dev
+ * server, and a build gets none. Publishing a story moves its folder into Atlas.
  */
-export interface ResearchDraft extends Pick<ResearchEntry, 'href' | 'Icon' | 'kind' | 'title'> {
+export interface EditorialDraft extends Pick<ResearchEntry, 'href' | 'Icon' | 'kind' | 'title'> {
+  /** Where it sits among the drafts. */
+  order: number;
   Component: React.ComponentType;
+  /** Its line in the /research index's full list: what it shows, and the date of its figures (YYYY-MM-DD). */
+  index?: { line: string; date: string };
 }
 
-// The whole list sits behind import.meta.env.DEV, so a built bundle has no draft route, card or page chunk at all.
-export const RESEARCH_DRAFTS: readonly ResearchDraft[] = import.meta.env.DEV
-  ? [
-      {
-        href: AIRPORT_STORY_DRAFT.path,
-        Icon: Plane,
-        kind: 'Story',
-        title: AIRPORT_STORY_DRAFT.cardTitle,
-        Component: React.lazy(() => import('./AirportStory')),
-      },
-      // CIV-4897: Strategy's shortlist, built for Ryan to pick from.
-      { href: LATE_STORY_DRAFT.path, Icon: Timer, kind: 'Data', title: LATE_STORY_DRAFT.cardTitle, Component: React.lazy(() => import('./LatePolicyPage')) },
-      { href: WAIT_BANDS_DRAFT.path, Icon: Clock, kind: 'Data', title: WAIT_BANDS_DRAFT.cardTitle, Component: React.lazy(() => import('./WaitBandsPage')) },
-      { href: FREQUENT_MEANS_DRAFT.path, Icon: BookOpen, kind: 'Data', title: FREQUENT_MEANS_DRAFT.cardTitle, Component: React.lazy(() => import('./FrequentMeansPage')) },
-      // CIV-4900 (Ryan picked 1): the two fare pages, as data and index pages.
-      { href: FARE_BUYS_DRAFT.path, Icon: Ticket, kind: 'Data', title: FARE_BUYS_DRAFT.cardTitle, Component: React.lazy(() => import('./FareBuysPage')) },
-      { href: FARE_FREE_DRAFT.path, Icon: Ticket, kind: 'Data', title: FARE_FREE_DRAFT.cardTitle, Component: React.lazy(() => import('./FareFreePage')) },
-    ]
-  : [];
+export const RESEARCH_DRAFTS: readonly EditorialDraft[] = import.meta.env.DEV ? RESEARCH_EDITORIAL_DRAFTS : [];
+
+/** On the dev server with no Atlas-Editorial checkout: the /research index says the drafts aren't loaded. */
+export const DRAFTS_NOT_LOADED: boolean = import.meta.env.DEV && EDITORIAL_DRAFTS_MISSING;

@@ -27,8 +27,6 @@ function files(dir: string): string[] {
 const SAME_WORDS_ELSEWHERE: Record<string, string[]> = {
   'Overnight service': ['shared/noticeCopy/mapKeys.ts', 'shared/backLinks.ts'],
   'Frequent service': ['shared/frequentService.ts'],
-  // The draft map's console warning, for developers.
-  'Airport story': ['src/components/AirportStoryMap.tsx'],
 };
 
 /** Every text an entry holds; an intro's fixed parts are its words between the counts. */

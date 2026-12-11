@@ -196,7 +196,7 @@ const RULES: Rule[] = [
   { name: 'a UI label typed into a component (put its words in noticeCopy or PAGE_NAMES)', doc: 'TEXT.md',
     pattern: /<(button|a|ArrowLink|Pill|Tag|SectionTitle|SubsectionTitle)\b[^>{]*>\s*[A-Z][^<{}]*<\/|\b(label|aria-label|ariaLabel|linkLabel|title)=["'][A-Z]|\bheader: ['"][A-Z]/,
     slip: '<ArrowLink href="/">Go to Atlas</ArrowLink>',
-    only: /^src\/(?!.*(Diagnostics|FrequentService|FreeChildFares|AirportStory|AboutDocsPage)).*\.tsx$/ },
+    only: /^src\/(?!.*(Diagnostics|FrequentService|FreeChildFares|AboutDocsPage)).*\.tsx$/ },
   // CIV-1789: every card is the base Card (components/ui/Card.tsx): its corners with padding, the panel surface or a card
   // tint. Map overlays, the contents list and a dialog are panels, not cards. CIV-1800: a card kept as a style constant
   // (Live's old TILE) counts too; only the map's named panel constants in styles.ts are allowed.
@@ -204,7 +204,7 @@ const RULES: Rule[] = [
     pattern: /rounded-2xl[^"'`]*\b(p|px|py)-\d|\b(p|px|py)-\d[^"'`]*rounded-2xl|\$\{SURFACE\}[^"'`]*rounded-2xl|rounded-2xl[^"'`]*\$\{SURFACE\}|featureTint\(|cardTint\(/,
     slip: '<div className="rounded-2xl p-6" style={{ background: featureTint(color) }}>',
     skipLine: /export const (FLOATING_CARD|SIDEBAR_CARD_SURFACE|DROPDOWN_PANEL|COMPARE_SIDE_GROUP) =/,
-    allowed: ['src/components/ui/Card.tsx', 'src/components/AirportStoryMap.tsx', 'src/components/FrequentServiceStoryMap.tsx', 'src/components/PageContents.tsx', 'src/components/ui/ExpandDialog.tsx'] },
+    allowed: ['src/components/ui/Card.tsx', 'src/components/FrequentServiceStoryMap.tsx', 'src/components/PageContents.tsx', 'src/components/ui/ExpandDialog.tsx'] },
   // CIV-1804: the research stories' heading, paragraph and chart-panel looks are one constant each in src/pages/pageStyles.ts.
   { name: 'a research story heading, paragraph or chart panel styled by hand (use STORY_HEADING, STORY_PARAGRAPH or STORY_CHART_PANEL)', doc: 'VISUAL.md',
     pattern: /text-3xl sm:text-4xl font-black tracking-tight|mt-5 text-base leading-8 text-\[var\(--text-muted\)\]|rounded-\[2rem\] border border-\[var\(--border-primary\)\] bg-\[var\(--bg-panel\)\]/,
@@ -243,11 +243,6 @@ const APPROVED_TEXT: Record<string, string[]> = {
     // CIV-1626 (Ryan approved word for word, 2026-11-17): two study sentences, the text after each link.
     'of bus routes in four US cities found that in three of them, “low-frequency routes are the most sensitive to changes in frequency.”',
     'of 169 bus routes found that 10% fewer weekday trips meant 13% fewer riders, and the STM’s “10-Minute Max” frequent network shrank from 31 routes to 8 before it was dropped in January 2023.',
-  ],
-  // The airport story: draft for Ryan's review (CIV-1550), dev only.
-  'src/apps/AirportStory.tsx': [
-    // CIV-5007: the sample dates now come from the data (AIRPORT_SAMPLE_DATES), so they need no exception.
-    'about 5 AM to 11 PM', '311 km away', '83 km away',
   ],
   'src/components/FrequentServiceStoryMap.tsx': ['count on all day', 'every 10 or 15 minutes'],
   'src/data/frequentServiceStory.ts': ['10-minute peak, 12-minute off-peak', 'Every 15 minutes or better during weekday daytime hours'],
