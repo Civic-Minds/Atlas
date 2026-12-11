@@ -11,6 +11,7 @@ import { frequencyShown } from '../../../shared/frequencyDisplay';
 import { MINUTES_PER_DAY, SPARKLINE_START_HOUR, isHourInPeriod } from '../../../shared/rules/periods';
 import { nightGradeOf, runsThroughNight } from './night';
 import type { RouteRows } from './routes';
+import { cardLinesFor } from './cardLines';
 
 /** A part of the day with departures but no regular frequency, in route_frequency's words (its periods and its hours, #1788). */
 export const someTripsText = (trips: number) => `some trips (${trips}), but no regular frequency`;
@@ -51,6 +52,19 @@ export function slowestPartWords(rows: RouteRows['rows'], period: PeriodKey, wai
   return parts.length === 1 ? ` (the trips to ${parts[0]})` : '';
 }
 
+/**
+ * CIV-5058: the card's one "from X" row (buses that start partway along the route, CIV-4956) whose own figure is `wait`, in
+ * the card's words, or null. Such a row can set the top of the range or the graded wait, and is no part of the route
+ * ("the quietest part"): GO 12 weekday PM peak, "every 30–66 min", where 66 is "from Dundas St. @ Hwy. 407 Park & Ride".
+ */
+export function startPartwayRow(r: RouteRows, period: PeriodKey, wait: number | null): string | null {
+  if (wait == null) return null;
+  const hits = cardLinesFor(r, period).flatMap(d => d.lines).filter(l => l.value === headwayEvery(wait));
+  return hits.length === 1 && /(^|· )from /.test(hits[0].label) ? hits[0].label : null;
+}
+const slowerStartPartway = (r: RouteRows, period: PeriodKey, wait: number | null) => { const row = startPartwayRow(r, period, wait); return row ? ` (${startPartwayWords(row)})` : ''; };
+const startPartwayWords = (label: string) => `the trips that start partway along it (the card's "${label}" row)`;
+
 export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   // CIV-2953: the route's one reading (shared/routeReading.ts).
   const reading = routeReading(r.rows, period);
@@ -68,12 +82,13 @@ export function periodFigure(r: RouteRows, period: PeriodKey): PeriodFigure {
   // one range decision), not parsed back out of the text.
   const list = reading.list;
   const range = shown != null && list.edgeText == null ? frequencyShown(list.sharedHeadway, list.headway, listRangeOptions(list)) : null;
-  const rangeMeaning = range?.top != null ? `${headwayEvery(range.value)} on the busiest part of the route, ${headwayEvery(range.top)} on the quietest part` : null;
+  const topRow = range?.top != null ? startPartwayRow(r, period, range.top) : null;
+  const rangeMeaning = range?.top != null ? `${headwayEvery(range.value)} on the busiest part of the route, ${headwayEvery(range.top)} ${topRow ? `on ${startPartwayWords(topRow)}` : 'on the quietest part'}` : null;
   const edge = edgeWait(shown, waitMinutes) || edgeBehindWait(shown, waitMinutes, filter.edgeText);
   // #1787: the reverse of waitBelowShown (RTD 31 weekday AM peak: waitMinutes 60 beside "every 10 min"). The answer names
   // the slower figure the map grades by, so a model neither drops it nor reads it as the whole route's service.
   const above = !edge && waitAboveShown(shown, waitMinutes)
-    ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction${slowestPartWords(r.rows, period, waitMinutes)}, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
+    ? `Atlas colours and filters this route by ${headwayEvery(waitMinutes)}, the typical wait on its least frequent part or direction${slowestPartWords(r.rows, period, waitMinutes) || slowerStartPartway(r, period, waitMinutes)}, which is slower than anything "shown" gives (${shown}). Give both figures, and say the map grades the route by the slower one.`
     : null;
   const splitMeaning = !split ? null
     : split.night ? `Of these ${split.night + split.morning}, ${split.night} end the night, the last boarding at ${serviceClock(lastBoarding!)}, and ${split.morning} start the morning, ${split.morningHours}`
