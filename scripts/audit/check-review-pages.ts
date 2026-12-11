@@ -1,5 +1,5 @@
 /**
- * CIV-4965: check review pages against the two-picture cap (reviewPictureCap.ts). Every chat runs it on its page
+ * CIV-4965: check review pages against the two-picture cap (scripts/reviewPictureCap.ts). Every chat runs it on its page
  * before sending it anywhere:
  *   npx tsx scripts/audit/check-review-pages.ts civ-1234 [civ-5678 ...]
  * With no names it checks every page in ../_review (or REVIEW_DIR) whose index.html changed on or after the cap's
@@ -7,7 +7,7 @@
  */
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { REVIEW_CAP_START, reviewPageProblem } from './reviewPictureCap.js';
+import { REVIEW_CAP_START, reviewPageProblem } from '../reviewPictureCap.js';
 
 function reviewDir(): string {
   if (process.env.REVIEW_DIR) return resolve(process.env.REVIEW_DIR);

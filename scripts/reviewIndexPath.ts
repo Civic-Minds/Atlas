@@ -4,7 +4,7 @@
  * config's review-index middleware uses this to redirect /_review/<name> to /_review/<name>/ (so the page's relative
  * image links resolve) and to serve index.html for /_review/<name>/.
  */
-import { reviewPageProblem } from './audit/reviewPictureCap.js';
+import { reviewPageProblem } from './reviewPictureCap.js';
 
 export type ReviewIndexAction = { redirect: string } | { rewrite: string } | null;
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REVIEW_CAP_START, REVIEW_PICTURE_CAP, reviewPageProblem, reviewPictureCount, reviewPictureProblem } from '../audit/reviewPictureCap';
+import { REVIEW_CAP_START, REVIEW_PICTURE_CAP, reviewPageProblem, reviewPictureCount, reviewPictureProblem } from '../reviewPictureCap';
 
 const img = (n: number) => Array.from({ length: n }, (_, i) => `<img src="shot-${i}.png" alt="">`).join('\n');
 
