@@ -23,7 +23,7 @@ import { LinearClient } from '../../../scripts/agents/lib/linear';
 import { deleteAnsweredEmails, parseRequest, REQUEST_MORE_COPY, REQUEST_MORE_TOOL, REQUEST_MORE_TOOL_NAME, requestPage, requestToolText, submitRequest, type RequestLink } from './requestMore';
 import { MCP_PILOT_ORIGIN, mcpTesterLink } from '../../../shared/mcpTesters';
 import { linkTokenOf, rowsOf } from './linkRecords';
-import { isMcpLinkKind, mcpDataKindsOf, mcpLinkExpired, mcpLinkExpiresAt, MCP_LINK_EXPIRED_MESSAGE, MCP_LINK_EXPIRY_DAYS_DEFAULT, MCP_AGENCY_CALLS_SHOWN, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_LINK_NAME, MCP_ROW_CITY_MAX } from '../../../shared/mcpLinks';
+import { isMcpLinkKind, mcpDataKindsOf, mcpLinkExpired, mcpLinkExpiresAt, MCP_LINK_EXPIRED_MESSAGE, MCP_LINK_EXPIRY_DAYS_DEFAULT, MCP_AGENCY_CALLS_SHOWN, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_LINK_NAME, MCP_LINK_NAME_ERROR, MCP_ROW_CITY_MAX } from '../../../shared/mcpLinks';
 import { jsonOrNull, splitStore, splitUrl, urlReader } from '../../../shared/mcpSplitStore';
 import { checkMcpRelease, noReleaseMessage } from '../../../shared/mcpRelease';
 import { ACCEPTED_RELEASE_VERSIONS } from '../../../shared/artifactSchema';
@@ -318,7 +318,7 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
   if (!name && request.method === 'POST') {
     const body = await request.json<{ name?: string; kind?: string; dailyCap?: number | null; expiresDays?: number | null }>().catch(() => ({} as { name?: string; kind?: string; dailyCap?: number | null; expiresDays?: number | null }));
     const who = String(body.name ?? '').trim();
-    if (!MCP_LINK_NAME.test(who)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
+    if (!MCP_LINK_NAME.test(who)) return json({ error: MCP_LINK_NAME_ERROR }, 400);
     const kind = body.kind === undefined ? MCP_LINK_KIND_DEFAULT : body.kind;
     if (!isMcpLinkKind(kind)) return json({ error: 'Unknown link kind.' }, 400);
     const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
@@ -364,7 +364,7 @@ async function handleAdmin(request: Request, env: Env, url: URL): Promise<Respon
   if (name && what === 'rename' && request.method === 'POST') {
     const body = await request.json<{ to?: string }>().catch(() => ({} as { to?: string }));
     const to = String(body.to ?? '').trim();
-    if (!MCP_LINK_NAME.test(to)) return json({ error: 'Give a name of up to 60 letters, numbers, spaces, dots, dashes or underscores.' }, 400);
+    if (!MCP_LINK_NAME.test(to)) return json({ error: MCP_LINK_NAME_ERROR }, 400);
     if (to === name) return json({ renamed: false });
     if (await env.DB.prepare('SELECT 1 FROM testers WHERE name = ?').bind(to).first()) return json({ error: `A link named "${to}" already exists.` }, 409);
     const [tester, calls] = await env.DB.batch([
