@@ -1,6 +1,6 @@
 # MCP gate: answers changed by this update
 
-Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (CIV-3199).
+Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (CIV-3199).
 
 ## route-mbta-1-sat
 
@@ -161,7 +161,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Nubian",
 -        "value": "every 15 min until 1:38 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave opp Christian Science Ctr"
 -     }
 -    ]
 -   },
@@ -178,7 +179,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -448,7 +449,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -475,6 +476,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "sameNameRoutes": [
 +   {
 +    "route": "66",
@@ -655,7 +657,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Nubian",
 -        "value": "every 15 min until 1:38 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave opp Christian Science Ctr"
 -     }
 -    ]
 -   },
@@ -672,7 +675,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -1023,7 +1026,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -1050,6 +1053,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "sameNameRoutes": [
 +   {
 +    "route": "66",
@@ -1305,7 +1309,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to St. Lawrence College",
 -        "value": "every 30 min until 6 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Union / Willingdon"
 -     },
 -     {
 -      "direction": "Eastbound",
@@ -1322,7 +1327,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to CFB Kingston",
 -        "value": "every 30 min"
 -       }
--      ]
+-      ],
+-      "readAt": "Union / Beverley"
 -     }
 -    ],
 -    "branchShared": [
@@ -1377,7 +1383,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -1692,7 +1698,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:25 AM",
@@ -1870,7 +1876,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": null,
@@ -2129,7 +2135,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -2499,7 +2505,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "from Braintree",
 -        "value": "every 13 min until 12:18 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Kendall/MIT"
 -     },
 -     {
 -      "direction": "Southbound",
@@ -2516,7 +2523,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Braintree",
 -        "value": "every 13 min until 1 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Charles/MGH"
 -     }
 -    ],
 -    "branchShared": [
@@ -2552,7 +2560,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Southbound",
@@ -2895,6 +2903,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "11 PM–2 AM",
 +    "waitMinutes": 76,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 76 min, not by the trips that run: service starts or stops partway through it (the card: every 6 min until 12:51 AM; every 13 min until 12:33 AM; every 13 min until 12:18 AM; every 6 min until 12:44 AM; every 13 min until 1:01 AM; every 13 min until 1 AM), and Atlas counts the wait to the edge of the period (11 PM–2 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 76,
 +     "keptAt": null
@@ -2995,7 +3004,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:10 AM",
@@ -3030,6 +3039,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route Red Line, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=mbta%3A%3ARed&day=Weekday",
 +  "scheduleValidThrough": "2026-12-12",
 +  "source": "Atlas's published schedule data for this agency.",
@@ -3188,7 +3198,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Harvard",
 -        "value": "every 14 min until 1:23 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave @ Newbury St"
 -     },
 -     {
 -      "direction": "Southbound",
@@ -3197,7 +3208,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Nubian",
 -        "value": "every 14 min until 1:34 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave opp Christian Science Ctr"
 -     }
 -    ]
 -   },
@@ -3214,7 +3226,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -3484,7 +3496,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -3511,6 +3523,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "sameNameRoutes": [
 +   {
 +    "route": "66",
@@ -3570,7 +3583,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Design Center",
 -        "value": "every 21 min from 6:53 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Seaport Blvd @ Sleeper St"
 -     }
 -    ]
 -   },
@@ -3601,7 +3615,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Design Center via South Station",
 -        "value": "every 29 min from 4:18 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Seaport Blvd @ Sleeper St"
 -     }
 -    ]
 -   },
@@ -3637,7 +3652,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -3851,7 +3866,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:21 AM",
@@ -3896,6 +3911,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route 4, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=mbta%3A%3A4&day=Weekday",
 +  "scheduleValidThrough": "2026-12-12",
 +  "source": "Atlas's published schedule data for this agency.",
@@ -4054,7 +4070,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Harvard",
 -        "value": "every 15 min until 1:17 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave @ Newbury St"
 -     },
 -     {
 -      "direction": "Southbound",
@@ -4063,7 +4080,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Nubian",
 -        "value": "every 15 min until 1:27 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Massachusetts Ave opp Christian Science Ctr"
 -     }
 -    ]
 -   },
@@ -4079,7 +4097,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -4348,7 +4366,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:55 AM",
@@ -4375,6 +4393,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
++  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 +  "sameNameRoutes": [
 +   {
 +    "route": "66",
@@ -4434,7 +4453,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "from West Hamilton Loop",
 -        "value": "every 15 min from 6:52 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at GRAHAM"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -4451,7 +4471,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Hamilton GO Centre",
 -        "value": "every 15 min"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at PARK ROW"
 -     }
 -    ],
 -    "branchShared": [
@@ -4583,7 +4604,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Hamilton GO Centre",
 -        "value": "every 12 min"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at PARK ROW"
 -     }
 -    ],
 -    "branchShared": [
@@ -4665,7 +4687,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Eastgate Square",
 -        "value": "every 20 min until 1:21 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at GRAHAM"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -4678,7 +4701,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Hamilton GO Centre",
 -        "value": "every 20 min"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at PARK ROW"
 -     }
 -    ]
 -   },
@@ -4695,7 +4719,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -5091,7 +5115,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -5257,7 +5281,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Bell Manor Loop",
 -        "value": "every 8 min until 7:24 PM, then every 20 min"
 -       }
--      ]
+-      ],
+-      "readAt": "BARTON at AGNES"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -5266,7 +5291,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Hamilton GO Centre",
 -        "value": "every 10 min until 7:55 PM, then every 15 min"
 -       }
--      ]
+-      ],
+-      "readAt": "BARTON opposite FRASER"
 -     }
 -    ]
 -   },
@@ -5313,7 +5339,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -5574,7 +5600,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -5762,7 +5788,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Eastgate Square",
 -        "value": "every 20 min until 12:19 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "MAIN at PARK ROW"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -5788,7 +5815,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -6048,7 +6075,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5 AM",
@@ -6241,7 +6268,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -6475,7 +6502,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:30 AM",
@@ -6684,7 +6711,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": null,
@@ -6923,7 +6950,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
@@ -7109,7 +7136,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -7343,7 +7370,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:52 AM",
@@ -7523,7 +7550,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -7771,13 +7798,12 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:12 AM",
 +   "last": "8:05 PM",
 +   "breaks": [
-+    "7:57 AM–9:01 AM",
 +    "11:51 AM–1:24 PM"
 +   ]
 +  },
@@ -7889,7 +7915,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "from Dundas St. @ Hwy. 407 Park & Ride",
 -        "value": "every 60 min"
 -       }
--      ]
+-      ],
+-      "readAt": "Stanley Ave. @ Hwy. 420 Park & Ride"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -7999,7 +8026,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "from Dundas St. @ Hwy. 407 Park & Ride",
 -        "value": "every 60 min"
 -       }
--      ]
+-      ],
+-      "readAt": "Stanley Ave. @ Hwy. 420 Park & Ride"
 -     }
 -    ]
 -   },
@@ -8054,7 +8082,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -8271,6 +8299,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "7–11 PM",
 +    "waitMinutes": 64,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 64 min, not by the trips that run: service starts or stops partway through it (the card: every 32 min until 8:21 PM, then every 60 min; every 29 min until 8:31 PM, then every 60 min), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 64,
 +     "keptAt": null
@@ -8393,7 +8422,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -8473,7 +8502,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Loop via Stewart",
 -        "value": "every 12 min from 7:06 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Milstein Hall"
 -     }
 -    ]
 -   },
@@ -8494,7 +8524,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Last Loop",
 -        "value": "every 24 min until 11:58 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Milstein Hall"
 -     }
 -    ]
 -   },
@@ -8551,7 +8582,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
@@ -8596,6 +8627,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "6–9 AM",
 +    "waitMinutes": 66,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 66 min, not by the trips that run: service starts or stops partway through it (the card: every 12 min from 7:06 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 66,
 +     "keptAt": null
@@ -8895,7 +8927,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -9157,7 +9189,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:08 AM",
@@ -9196,573 +9228,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=tcat%3A%3A11&day=Weekday",
 +  "scheduleValidThrough": "2026-12-19",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-cambus-1
-
-```diff
-- {
--  "agency": "CAMBUS (University of Iowa)",
--  "route": "31",
--  "name": "31 — Red Route",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 15,
--    "shown": "every 15 min from 6:35 AM",
--    "filter": {
--     "wait": 15,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 15 min from 6:35 AM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 30,
--    "shown": "every 15 min until 5:50 PM, then every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 15 min until 5:50 PM, then every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "some trips (4), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 30 min until 8:50 PM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:25 AM",
--   "last": "8:40 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Loop",
--    "from": "WCTC 1,3,5,7",
--    "to": "Family Care",
--    "stops": 19,
--    "trips": 40
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=cambus%3A%3A9716&day=Weekday",
--  "scheduleValidThrough": "2027-03-01",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "CAMBUS (University of Iowa)",
-+  "route": "31",
-+  "name": "31 — Red Route",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min from 6:35 AM",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 15 min from 6:35 AM"
-+       }
-+      ],
-+      "readAt": "Hancher/Park Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 15 min until 5:50 PM, then every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 15 min until 5:50 PM, then every 30 min"
-+       }
-+      ],
-+      "readAt": "Hancher/Park Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "some trips (4), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 30 min until 8:50 PM"
-+       }
-+      ],
-+      "readAt": "Hancher/Park Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:25 AM",
-+   "last": "8:40 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Loop",
-+    "from": "WCTC 1,3,5,7",
-+    "to": "Family Care",
-+    "stops": 19,
-+    "trips": 40
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=cambus%3A%3A9716&day=Weekday",
-+  "scheduleValidThrough": "2027-03-01",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-cambus-2
-
-```diff
-- {
--  "agency": "CAMBUS (University of Iowa)",
--  "route": "32",
--  "name": "32 — Blue Route",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 30,
--    "shown": "every 15 min until 5:26 PM, then every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 15 min until 5:26 PM, then every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "some trips (4), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop",
--        "value": "every 30 min until 8:56 PM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:02 AM",
--   "last": "8:40 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Loop",
--    "from": "West Campus Transportation Center",
--    "to": "Carver Hawkeye Arena",
--    "stops": 20,
--    "trips": 41
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=cambus%3A%3A9727&day=Weekday",
--  "scheduleValidThrough": "2027-03-01",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "CAMBUS (University of Iowa)",
-+  "route": "32",
-+  "name": "32 — Blue Route",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 15 min until 5:26 PM, then every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 15 min until 5:26 PM, then every 30 min"
-+       }
-+      ],
-+      "readAt": "Levitt Center"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "some trips (4), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop",
-+        "value": "every 30 min until 8:56 PM"
-+       }
-+      ],
-+      "readAt": "Levitt Center"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:02 AM",
-+   "last": "8:40 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Loop",
-+    "from": "West Campus Transportation Center",
-+    "to": "Carver Hawkeye Arena",
-+    "stops": 20,
-+    "trips": 41
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=cambus%3A%3A9727&day=Weekday",
-+  "scheduleValidThrough": "2027-03-01",
 +  "source": "Atlas's published schedule data for this agency."
 + }
 ```
@@ -9859,7 +9324,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to MacArthur BART Station (Timepoint)",
 -        "value": "every 15 min until 9:33 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Hollis @ 65th NB"
 -     }
 -    ]
 -   },
@@ -9886,7 +9352,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:30 AM",
@@ -9994,6 +9460,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "7–11 PM",
 +    "waitMinutes": 87,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 87 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:33 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 87,
 +     "keptAt": null
@@ -10067,173 +9534,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 + }
 ```
 
-## route-emerygoround-2
-
-```diff
-- {
--  "agency": "Emery Go-Round",
--  "route": "Hollis/Holi",
--  "name": "Hollis/Holi — Hollis Holiday",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": null,
--  "branches": [],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=emerygoround%3A%3A3e9771b3-b25a-41ab-88d7-d7e0ca1d6263&day=Weekday",
--  "scheduleValidThrough": "2027-11-27",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Emery Go-Round",
-+  "route": "Hollis/Holi",
-+  "name": "Hollis/Holi — Hollis Holiday",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": null,
-+  "branches": [],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=emerygoround%3A%3A3e9771b3-b25a-41ab-88d7-d7e0ca1d6263&day=Weekday",
-+  "scheduleValidThrough": "2027-11-27",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
 ## route-decatur-1
 
 ```diff
@@ -10273,7 +9573,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Tanager Dr & Il 48",
 -        "value": "every 30 min from 6:31 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "E PERSHING RD AT REGIONS BANK"
 -     }
 -    ]
 -   },
@@ -10370,7 +9671,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Southbound",
@@ -10585,7 +9886,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:26 AM",
@@ -10753,7 +10054,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -10966,7 +10267,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:32 AM",
@@ -11028,7 +10329,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Research/Standley",
 -        "value": "every 20 min from 7:14 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Gregg & Espina (DACC)"
 -     }
 -    ]
 -   },
@@ -11070,7 +10372,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Research/Standley",
 -        "value": "every 20 min until 5:54 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Gregg & Espina (DACC)"
 -     }
 -    ]
 -   },
@@ -11106,7 +10409,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:10 AM",
@@ -11143,6 +10446,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "6–9 AM",
 +    "waitMinutes": 74,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 74 min, not by the trips that run: service starts or stops partway through it (the card: every 20 min from 7:14 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 74,
 +     "keptAt": null
@@ -11186,6 +10490,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "3–7 PM",
 +    "waitMinutes": 66,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 66 min, not by the trips that run: service starts or stops partway through it (the card: every 20 min until 5:54 PM), and Atlas counts the wait to the edge of the period (3–7 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 66,
 +     "keptAt": null
@@ -11289,7 +10594,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Pan Am",
 -        "value": "every 10 min from 7:10 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Gerald Thomas"
 -     }
 -    ]
 -   },
@@ -11331,7 +10637,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Pan Am",
 -        "value": "every 10 min until 6 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Gerald Thomas"
 -     }
 -    ]
 -   },
@@ -11367,7 +10674,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
@@ -11404,6 +10711,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "6–9 AM",
 +    "waitMinutes": 70,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 70 min, not by the trips that run: service starts or stops partway through it (the card: every 10 min from 7:10 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 70,
 +     "keptAt": null
@@ -11655,7 +10963,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -11867,7 +11175,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -11929,7 +11237,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Downtown (Washington Street Greenhound Stop)",
 -        "value": "every 45 min from 7:19 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Marble Way"
 -     }
 -    ]
 -   },
@@ -11992,7 +11301,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Downtown (Washington Street Greenhound Stop)",
 -        "value": "every 45 min until 9:34 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Marble Way"
 -     }
 -    ]
 -   },
@@ -12018,7 +11328,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
@@ -12055,6 +11365,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "6–9 AM",
 +    "waitMinutes": 79,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 79 min, not by the trips that run: service starts or stops partway through it (the card: every 45 min from 7:19 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 79,
 +     "keptAt": null
@@ -12119,6 +11430,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "7–11 PM",
 +    "waitMinutes": 86,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 86 min, not by the trips that run: service starts or stops partway through it (the card: every 45 min until 9:34 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 86,
 +     "keptAt": null
@@ -12317,7 +11629,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -12529,7 +11841,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -12636,7 +11948,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": null,
@@ -12757,14 +12069,12 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "8 AM",
 +   "last": "2:50 PM",
-+   "breaks": [
-+    "9:55 AM–2:50 PM"
-+   ]
++   "breaks": []
 +  },
 +  "branches": [],
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
@@ -12869,7 +12179,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -13053,14 +12363,12 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "9 AM",
 +   "last": "4:18 PM",
-+   "breaks": [
-+    "9:42 AM–11 AM"
-+   ]
++   "breaks": []
 +  },
 +  "branches": [
 +   {
@@ -13177,7 +12485,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Quandary",
 -        "value": "every 53 min from 4:33 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main & Broken Lance"
 -     },
 -     {
 -      "direction": "Northbound",
@@ -13243,7 +12552,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Southbound",
@@ -13508,7 +12817,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:47 AM",
@@ -13516,8 +12825,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +   "breaks": [
 +    "8:20 AM–11:48 AM",
 +    "11:55 AM–1:13 PM",
-+    "1:55 PM–3:13 PM",
-+    "8:55 PM–10:13 PM"
++    "1:55 PM–3:13 PM"
 +   ]
 +  },
 +  "branches": [
@@ -13579,7 +12887,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Loop",
 -        "value": "every 30 min from 7:11 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Illinois Gulch"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -13588,7 +12897,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Loop",
 -        "value": "every 30 min from 7:23 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Lucky"
 -     }
 -    ]
 -   },
@@ -13639,7 +12949,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Loop",
 -        "value": "every 30 min until 6:11 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Illinois Gulch"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -13648,7 +12959,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Loop",
 -        "value": "every 30 min until 6:23 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Lucky"
 -     }
 -    ]
 -   },
@@ -13705,7 +13017,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -13779,6 +13091,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "6–9 AM",
 +    "waitMinutes": 83,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 83 min, not by the trips that run: service starts or stops partway through it (the card: every 30 min from 7:11 AM; every 30 min from 7:23 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 83,
 +     "keptAt": null
@@ -13946,7 +13259,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:05 AM",
@@ -14072,7 +13385,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Quandary",
 -        "value": "every 53 min from 4:33 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main & Broken Lance"
 -     },
 -     {
 -      "direction": "Northbound",
@@ -14138,7 +13452,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Southbound",
@@ -14403,7 +13717,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:47 AM",
@@ -14411,8 +13725,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +   "breaks": [
 +    "8:20 AM–11:48 AM",
 +    "11:55 AM–1:13 PM",
-+    "1:55 PM–3:13 PM",
-+    "8:55 PM–10:13 PM"
++    "1:55 PM–3:13 PM"
 +   ]
 +  },
 +  "branches": [
@@ -14474,7 +13787,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Marketplace - Free Shuttle",
 -        "value": "every 8 min from 6:31 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main St - Marketplace"
 -     }
 -    ]
 -   },
@@ -14537,7 +13851,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Marketplace - Free Shuttle",
 -        "value": "every 15 min until 9:09 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main St - Marketplace"
 -     }
 -    ]
 -   },
@@ -14563,7 +13878,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:28 AM",
@@ -14666,6 +13981,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "7–11 PM",
 +    "waitMinutes": 111,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 111 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:09 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 111,
 +     "keptAt": null
@@ -14732,316 +14048,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 + }
 ```
 
-## route-whistler-2
-
-```diff
-- {
--  "agency": "BC Transit (Whistler)",
--  "route": "5",
--  "name": "5 — Upper Village/Benchlands Shuttle Free Service",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 8,
--    "shown": "every 8 min from 6:25 AM",
--    "filter": {
--     "wait": 8,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Upper Vlg - Benchlands - Free Shuttle",
--        "value": "every 8 min from 6:25 AM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 15,
--    "shown": "every 9 min until 10:03 AM, then every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Upper Vlg - Benchlands - Free Shuttle",
--        "value": "every 9 min until 10:03 AM, then every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 8,
--    "shown": "every 8 min",
--    "filter": {
--     "wait": 8,
--     "keptAt": 10
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Upper Vlg - Benchlands - Free Shuttle",
--        "value": "every 8 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Upper Vlg - Benchlands - Free Shuttle",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": 30,
--    "shown": "every 15 min until 12:50 AM, then every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Upper Vlg - Benchlands - Free Shuttle",
--        "value": "every 15 min until 12:50 AM, then every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:20 AM",
--   "last": "1:31 AM (after midnight)",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Upper Vlg - Benchlands - Free Shuttle",
--    "from": "Gondola Transit Exch Bay 5",
--    "to": "Blackcomb Way - Upper Village",
--    "stops": 23,
--    "trips": 94
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A5-WHI&day=Weekday",
--  "scheduleValidThrough": "2027-04-17",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "BC Transit (Whistler)",
-+  "route": "5",
-+  "name": "5 — Upper Village/Benchlands Shuttle Free Service",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 8,
-+    "shown": "every 8 min from 6:25 AM",
-+    "filter": {
-+     "wait": 8,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Upper Vlg - Benchlands - Free Shuttle",
-+        "value": "every 8 min from 6:25 AM"
-+       }
-+      ],
-+      "readAt": "Blackcomb Way at Lost Lake Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 9 min until 10:03 AM, then every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Upper Vlg - Benchlands - Free Shuttle",
-+        "value": "every 9 min until 10:03 AM, then every 15 min"
-+       }
-+      ],
-+      "readAt": "Blackcomb Way at Lost Lake Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 8,
-+    "shown": "every 8 min",
-+    "filter": {
-+     "wait": 8,
-+     "keptAt": 10
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Upper Vlg - Benchlands - Free Shuttle",
-+        "value": "every 8 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Upper Vlg - Benchlands - Free Shuttle",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 15 min until 12:50 AM, then every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Upper Vlg - Benchlands - Free Shuttle",
-+        "value": "every 15 min until 12:50 AM, then every 30 min"
-+       }
-+      ],
-+      "readAt": "Blackcomb Way at Lost Lake Rd"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:20 AM",
-+   "last": "1:31 AM (after midnight)",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Upper Vlg - Benchlands - Free Shuttle",
-+    "from": "Gondola Transit Exch Bay 5",
-+    "to": "Blackcomb Way - Upper Village",
-+    "stops": 23,
-+    "trips": 94
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A5-WHI&day=Weekday",
-+  "scheduleValidThrough": "2027-04-17",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-+ }
-```
-
 ## route-whistler-1-sun
 
 ```diff
@@ -15071,7 +14077,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Marketplace - Free Shuttle",
 -        "value": "every 8 min from 6:31 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main St - Marketplace"
 -     }
 -    ]
 -   },
@@ -15134,7 +14141,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Marketplace - Free Shuttle",
 -        "value": "every 15 min until 9:09 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Main St - Marketplace"
 -     }
 -    ]
 -   },
@@ -15160,7 +14168,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:28 AM",
@@ -15263,6 +14271,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "hours": "7–11 PM",
 +    "waitMinutes": 111,
 +    "shown": "Irregular",
++    "meaning": "Atlas grades this part of the day as every 111 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:09 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 +    "filter": {
 +     "wait": 111,
 +     "keptAt": null
@@ -15358,7 +14367,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Gondola Transit Center",
 -        "value": "every 15 min from 7:45 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "The Flour Mill"
 -     }
 -    ]
 -   },
@@ -15439,7 +14449,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Downtown & West Steamboat Springs",
 -        "value": "every 15 min until 8:54 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Dream Island"
 -     },
 -     {
 -      "direction": "Eastbound",
@@ -15448,7 +14459,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Gondola Transit Center",
 -        "value": "every 15 min until 8 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "The Flour Mill"
 -     }
 -    ]
 -   },
@@ -15474,7 +14486,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -15700,7 +14712,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:38 AM",
@@ -15728,289 +14740,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=steamboat-springs%3A%3A77221&day=Weekday",
-+  "scheduleValidThrough": "2027-04-11",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-steamboat-springs-2
-
-```diff
-- {
--  "agency": "Steamboat Springs Transit (SST)",
--  "route": "Green Line",
--  "name": "Green Line",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": null,
--    "shown": "some trips (5), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Hotels & Condominiums",
--        "value": "every 15 min from 7:58 AM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Hotels & Condominiums",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Hotels & Condominiums",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "some trips (5), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Hotels & Condominiums",
--        "value": "every 15 min until 8:13 PM"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "7:50 AM",
--   "last": "8:05 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Hotels & Condominiums",
--    "from": "Ski Times Square",
--    "to": "Gondola Transit Center",
--    "stops": 20,
--    "trips": 50
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=steamboat-springs%3A%3A74382&day=Weekday",
--  "scheduleValidThrough": "2027-04-11",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Steamboat Springs Transit (SST)",
-+  "route": "Green Line",
-+  "name": "Green Line",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": null,
-+    "shown": "some trips (5), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Hotels & Condominiums",
-+        "value": "every 15 min from 7:58 AM"
-+       }
-+      ],
-+      "readAt": "Mustang Run"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Hotels & Condominiums",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Hotels & Condominiums",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "some trips (5), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Hotels & Condominiums",
-+        "value": "every 15 min until 8:13 PM"
-+       }
-+      ],
-+      "readAt": "Mustang Run"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7:50 AM",
-+   "last": "8:05 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Hotels & Condominiums",
-+    "from": "Ski Times Square",
-+    "to": "Gondola Transit Center",
-+    "stops": 20,
-+    "trips": 50
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=steamboat-springs%3A%3A74382&day=Weekday",
 +  "scheduleValidThrough": "2027-04-11",
 +  "source": "Atlas's published schedule data for this agency."
 + }
@@ -16045,7 +14774,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Gondola Transit Center",
 -        "value": "every 15 min from 7:45 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "The Flour Mill"
 -     }
 -    ]
 -   },
@@ -16126,7 +14856,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Downtown & West Steamboat Springs",
 -        "value": "every 15 min until 8:54 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Dream Island"
 -     },
 -     {
 -      "direction": "Eastbound",
@@ -16135,7 +14866,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Gondola Transit Center",
 -        "value": "every 15 min until 8 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "The Flour Mill"
 -     }
 -    ]
 -   },
@@ -16161,7 +14893,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -16387,7 +15119,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:38 AM",
@@ -16574,7 +15306,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -16810,7 +15542,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:09 AM",
@@ -16842,296 +15574,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  ],
 +  "otherAgenciesAlongNote": "Other agencies Atlas lists apart from Breckenridge Free Ride, with a stop within 400 m of one of this route's stops. When the question names a place rather than Breckenridge Free Ride, name them: they serve the same area.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=breck-free-ride%3A%3A5900&day=Weekday",
-+  "scheduleValidThrough": "2027-04-04",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-breck-free-ride-2
-
-```diff
-- {
--  "agency": "Breckenridge Free Ride",
--  "route": "Loop",
--  "name": "Loop — Gray Route",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "Loop",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "Loop",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 30,
--    "shown": "every 15 min until 5:53 PM, then every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "Loop",
--        "value": "every 15 min until 5:53 PM, then every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "Loop",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "some trips (1), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:10 AM",
--   "last": "11:24 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Loop",
--    "from": "Continental Court",
--    "to": "Fraction Road",
--    "stops": 43,
--    "trips": 60
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "otherAgenciesAlong": [
--   "Summit Stage"
--  ],
--  "otherAgenciesAlongNote": "Other agencies Atlas lists apart from Breckenridge Free Ride, with a stop within 400 m of one of this route's stops. When the question names a place rather than Breckenridge Free Ride, name them: they serve the same area.",
--  "mapLink": "https://www.transitatlas.fyi/?route=breck-free-ride%3A%3A3500&day=Weekday",
--  "scheduleValidThrough": "2027-04-04",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Breckenridge Free Ride",
-+  "route": "Loop",
-+  "name": "Loop — Gray Route",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "Loop",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "Loop",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 15 min until 5:53 PM, then every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "Loop",
-+        "value": "every 15 min until 5:53 PM, then every 30 min"
-+       }
-+      ],
-+      "readAt": "Flintstone Lane"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "Loop",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "some trips (1), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:10 AM",
-+   "last": "11:24 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Loop",
-+    "from": "Continental Court",
-+    "to": "Fraction Road",
-+    "stops": 43,
-+    "trips": 60
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "otherAgenciesAlong": [
-+   "Summit Stage"
-+  ],
-+  "otherAgenciesAlongNote": "Other agencies Atlas lists apart from Breckenridge Free Ride, with a stop within 400 m of one of this route's stops. When the question names a place rather than Breckenridge Free Ride, name them: they serve the same area.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=breck-free-ride%3A%3A3500&day=Weekday",
 +  "scheduleValidThrough": "2027-04-04",
 +  "source": "Atlas's published schedule data for this agency."
 + }
@@ -17291,7 +15733,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -17527,7 +15969,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:09 AM",
@@ -17560,899 +16002,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  "otherAgenciesAlongNote": "Other agencies Atlas lists apart from Breckenridge Free Ride, with a stop within 400 m of one of this route's stops. When the question names a place rather than Breckenridge Free Ride, name them: they serve the same area.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=breck-free-ride%3A%3A5900&day=Sunday",
 +  "scheduleValidThrough": "2027-04-04",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-vail-transit-1
-
-```diff
-- {
--  "agency": "Vail Transit",
--  "route": "EV",
--  "name": "EV — East Vail",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 60,
--    "shown": "every 20 min until 8:18 PM, then every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min until 8:18 PM, then every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6 AM",
--   "last": "2 AM (after midnight)",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Vail Transportation Center",
--    "from": "Ford Park - Eastbound",
--    "to": "Vail Transportation Center",
--    "stops": 28,
--    "trips": 48
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5307&day=Weekday",
--  "scheduleValidThrough": "2027-04-18",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Vail Transit",
-+  "route": "EV",
-+  "name": "EV — East Vail",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 60,
-+    "shown": "every 20 min until 8:18 PM, then every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min until 8:18 PM, then every 60 min"
-+       }
-+      ],
-+      "readAt": "Meadow Drive"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6 AM",
-+   "last": "2 AM (after midnight)",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Vail Transportation Center",
-+    "from": "Ford Park - Eastbound",
-+    "to": "Vail Transportation Center",
-+    "stops": 28,
-+    "trips": 48
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5307&day=Weekday",
-+  "scheduleValidThrough": "2027-04-18",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-vail-transit-2
-
-```diff
-- {
--  "agency": "Vail Transit",
--  "route": "GC",
--  "name": "GC — Golf Course",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 78,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 78,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Clubhouse",
--        "value": "Irregular"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Clubhouse",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Clubhouse",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 120,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 120,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Clubhouse",
--        "value": "Irregular"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "7:10 AM",
--   "last": "10:40 PM",
--   "breaks": [
--    "8:48 PM–10:40 PM"
--   ]
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Clubhouse",
--    "from": "Hanson Ranch Road",
--    "to": "Vail Transportation Center",
--    "stops": 18,
--    "trips": 15
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5308&day=Weekday",
--  "scheduleValidThrough": "2027-04-18",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Vail Transit",
-+  "route": "GC",
-+  "name": "GC — Golf Course",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 78,
-+    "shown": "Irregular",
-+    "filter": {
-+     "wait": 78,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Clubhouse",
-+        "value": "Irregular"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Clubhouse",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Clubhouse",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 120,
-+    "shown": "Irregular",
-+    "filter": {
-+     "wait": 120,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Clubhouse",
-+        "value": "Irregular"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7:10 AM",
-+   "last": "10:40 PM",
-+   "breaks": [
-+    "8:48 PM–10:40 PM"
-+   ]
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Clubhouse",
-+    "from": "Hanson Ranch Road",
-+    "to": "Vail Transportation Center",
-+    "stops": 18,
-+    "trips": 15
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5308&day=Weekday",
-+  "scheduleValidThrough": "2027-04-18",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-vail-transit-1-sun
-
-```diff
-- {
--  "agency": "Vail Transit",
--  "route": "EV",
--  "name": "EV — East Vail",
--  "mode": "Bus",
--  "day": "Sunday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 60,
--    "shown": "every 20 min until 8:18 PM, then every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 20 min until 8:18 PM, then every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Vail Transportation Center",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6 AM",
--   "last": "2 AM (after midnight)",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Vail Transportation Center",
--    "from": "Ford Park - Eastbound",
--    "to": "Vail Transportation Center",
--    "stops": 28,
--    "trips": 48
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5307&day=Sunday",
--  "scheduleValidThrough": "2027-04-18",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Vail Transit",
-+  "route": "EV",
-+  "name": "EV — East Vail",
-+  "mode": "Bus",
-+  "day": "Sunday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 60,
-+    "shown": "every 20 min until 8:18 PM, then every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 20 min until 8:18 PM, then every 60 min"
-+       }
-+      ],
-+      "readAt": "Meadow Drive"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Vail Transportation Center",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6 AM",
-+   "last": "2 AM (after midnight)",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Vail Transportation Center",
-+    "from": "Ford Park - Eastbound",
-+    "to": "Vail Transportation Center",
-+    "stops": 28,
-+    "trips": 48
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=vail-transit%3A%3A5307&day=Sunday",
-+  "scheduleValidThrough": "2027-04-18",
 +  "source": "Atlas's published schedule data for this agency."
 + }
 ```
@@ -18612,7 +16161,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -18863,14 +16412,12 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
 +   "last": "10:30 PM",
-+   "breaks": [
-+    "10 PM–10:20 PM"
-+   ]
++   "breaks": []
 +  },
 +  "branches": [
 +   {
@@ -19054,7 +16601,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Eastbound",
@@ -19304,7 +16851,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:15 AM",
@@ -19492,7 +17039,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Northbound",
@@ -19743,14 +17290,12 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
 +   "last": "10:30 PM",
-+   "breaks": [
-+    "10 PM–10:20 PM"
-+   ]
++   "breaks": []
 +  },
 +  "branches": [
 +   {
@@ -19775,923 +17320,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  "mapLink": "https://www.transitatlas.fyi/?route=bc-ferries%3A%3A12442&day=Sunday",
 +  "scheduleValidThrough": "2027-05-06",
 +  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-staten-island-ferry-1
-
-```diff
-- {
--  "agency": "Staten Island Ferry",
--  "route": "Staten Island Ferry",
--  "name": "Staten Island Ferry",
--  "mode": "Ferry",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop: its slower direction's main stretch plus its steady branches. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 18,
--    "shown": "every 18 min",
--    "filter": {
--     "wait": 18,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 15 min"
--       }
--      ]
--     },
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 18 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 30,
--    "shown": "every 15 min until 9:55 AM, then every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 15 min until 9:55 AM, then every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 30,
--    "shown": "every 20–30 min",
--    "meaning": "every 20 min on the busiest part of the route, every 30 min on the quietest part",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": true,
--  "service": {
--   "first": null,
--   "last": null,
--   "runsAllNight": "Runs all night: every 30 min overnight (2–6 AM)",
--   "runs24Hours": "Runs 24 hours, 7 days a week",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "St. George Ferry Terminal",
--    "from": "Whitehall Ferry Terminal",
--    "to": "St. George Ferry Terminal",
--    "stops": 2,
--    "trips": 59
--   },
--   {
--    "direction": "1",
--    "towards": "Whitehall Ferry Terminal",
--    "from": "St. George Ferry Terminal",
--    "to": "Whitehall Ferry Terminal",
--    "stops": 2,
--    "trips": 58
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=staten-island-ferry%3A%3ASIF&day=Weekday",
--  "scheduleValidThrough": "2028-01-30",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "[This application may contain and/or utilize information which was originally compiled by the New York City Department of Transportation (NYC DOT) for governmental purposes; the information may subsequently been modified by entity/entities other than NYC DOT. NYC DOT and the City of New York make no representation as to the accuracy or usefulness of the information provided by this application or the information's suitability for any purpose and disclaim any liability for omissions or errors that may be contained therein. The public is advised to observe posted signage for compliance with applicable laws and regulations.](https://www.nyc.gov/html/dot/html/about/datafeeds.shtml)",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "Staten Island Ferry",
-+  "route": "Staten Island Ferry",
-+  "name": "Staten Island Ferry",
-+  "mode": "Ferry",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop: its slower direction's main stretch plus its steady branches. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 18,
-+    "shown": "every 18 min",
-+    "filter": {
-+     "wait": 18,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 18 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 15 min until 9:55 AM, then every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 15 min until 9:55 AM, then every 30 min"
-+       }
-+      ],
-+      "readAt": "St. George Ferry Terminal"
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 20–30 min",
-+    "meaning": "every 20 min on the busiest part of the route, every 30 min on the quietest part",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": true,
-+  "service": {
-+   "first": null,
-+   "last": null,
-+   "runsAllNight": "Runs all night: every 30 min overnight (2–6 AM)",
-+   "runs24Hours": "Runs 24 hours, 7 days a week",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "St. George Ferry Terminal",
-+    "from": "Whitehall Ferry Terminal",
-+    "to": "St. George Ferry Terminal",
-+    "stops": 2,
-+    "trips": 59
-+   },
-+   {
-+    "direction": "1",
-+    "towards": "Whitehall Ferry Terminal",
-+    "from": "St. George Ferry Terminal",
-+    "to": "Whitehall Ferry Terminal",
-+    "stops": 2,
-+    "trips": 58
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=staten-island-ferry%3A%3ASIF&day=Weekday",
-+  "scheduleValidThrough": "2028-01-30",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "[This application may contain and/or utilize information which was originally compiled by the New York City Department of Transportation (NYC DOT) for governmental purposes; the information may subsequently been modified by entity/entities other than NYC DOT. NYC DOT and the City of New York make no representation as to the accuracy or usefulness of the information provided by this application or the information's suitability for any purpose and disclaim any liability for omissions or errors that may be contained therein. The public is advised to observe posted signage for compliance with applicable laws and regulations.](https://www.nyc.gov/html/dot/html/about/datafeeds.shtml)",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-+ }
-```
-
-## route-staten-island-ferry-1-sun
-
-```diff
-- {
--  "agency": "Staten Island Ferry",
--  "route": "Staten Island Ferry",
--  "name": "Staten Island Ferry",
--  "mode": "Ferry",
--  "day": "Sunday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop: its slower direction's main stretch plus its steady branches. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": 30,
--    "shown": "every 30 min",
--    "filter": {
--     "wait": 30,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": "Westbound",
--      "lines": [
--       {
--        "label": "to St. George Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     },
--     {
--      "direction": "Eastbound",
--      "lines": [
--       {
--        "label": "to Whitehall Ferry Terminal",
--        "value": "every 30 min"
--       }
--      ]
--     }
--    ]
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": true,
--  "service": {
--   "first": null,
--   "last": null,
--   "runsAllNight": "Runs all night: every 30 min overnight (2–6 AM)",
--   "runs24Hours": "Runs 24 hours, 7 days a week",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "St. George Ferry Terminal",
--    "from": "Whitehall Ferry Terminal",
--    "to": "St. George Ferry Terminal",
--    "stops": 2,
--    "trips": 48
--   },
--   {
--    "direction": "1",
--    "towards": "Whitehall Ferry Terminal",
--    "from": "St. George Ferry Terminal",
--    "to": "Whitehall Ferry Terminal",
--    "stops": 2,
--    "trips": 48
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=staten-island-ferry%3A%3ASIF&day=Sunday",
--  "scheduleValidThrough": "2028-01-30",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "[This application may contain and/or utilize information which was originally compiled by the New York City Department of Transportation (NYC DOT) for governmental purposes; the information may subsequently been modified by entity/entities other than NYC DOT. NYC DOT and the City of New York make no representation as to the accuracy or usefulness of the information provided by this application or the information's suitability for any purpose and disclaim any liability for omissions or errors that may be contained therein. The public is advised to observe posted signage for compliance with applicable laws and regulations.](https://www.nyc.gov/html/dot/html/about/datafeeds.shtml)",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "Staten Island Ferry",
-+  "route": "Staten Island Ferry",
-+  "name": "Staten Island Ferry",
-+  "mode": "Ferry",
-+  "day": "Sunday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop: its slower direction's main stretch plus its steady branches. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": 30,
-+    "shown": "every 30 min",
-+    "filter": {
-+     "wait": 30,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": "Westbound",
-+      "lines": [
-+       {
-+        "label": "to St. George Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     },
-+     {
-+      "direction": "Eastbound",
-+      "lines": [
-+       {
-+        "label": "to Whitehall Ferry Terminal",
-+        "value": "every 30 min"
-+       }
-+      ]
-+     }
-+    ]
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": true,
-+  "service": {
-+   "first": null,
-+   "last": null,
-+   "runsAllNight": "Runs all night: every 30 min overnight (2–6 AM)",
-+   "runs24Hours": "Runs 24 hours, 7 days a week",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "St. George Ferry Terminal",
-+    "from": "Whitehall Ferry Terminal",
-+    "to": "St. George Ferry Terminal",
-+    "stops": 2,
-+    "trips": 48
-+   },
-+   {
-+    "direction": "1",
-+    "towards": "Whitehall Ferry Terminal",
-+    "from": "St. George Ferry Terminal",
-+    "to": "Whitehall Ferry Terminal",
-+    "stops": 2,
-+    "trips": 48
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=staten-island-ferry%3A%3ASIF&day=Sunday",
-+  "scheduleValidThrough": "2028-01-30",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "[This application may contain and/or utilize information which was originally compiled by the New York City Department of Transportation (NYC DOT) for governmental purposes; the information may subsequently been modified by entity/entities other than NYC DOT. NYC DOT and the City of New York make no representation as to the accuracy or usefulness of the information provided by this application or the information's suitability for any purpose and disclaim any liability for omissions or errors that may be contained therein. The public is advised to observe posted signage for compliance with applicable laws and regulations.](https://www.nyc.gov/html/dot/html/about/datafeeds.shtml)",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
 + }
 ```
 
@@ -20724,7 +17352,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to N McDowell / Old Redwood Hwy",
 -        "value": "every 34 min, then every 15 from 7:04 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "N Mcdowell Blvd at Southpoint Blvd NB (Wells Fargo)"
 -     },
 -     {
 -      "direction": "Eastbound",
@@ -20733,7 +17362,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Eastside Transit Ctr / Safeway",
 -        "value": "every 43 min, then every 15 from 7:13 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "N Mcdowell Blvd at Southpoint Blvd SB"
 -     }
 -    ]
 -   },
@@ -20784,7 +17414,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to N McDowell / Old Redwood Hwy",
 -        "value": "every 15 min until 6:04 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "N Mcdowell Blvd at Southpoint Blvd NB (Wells Fargo)"
 -     },
 -     {
 -      "direction": "Eastbound",
@@ -20793,7 +17424,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Eastside Transit Ctr / Safeway",
 -        "value": "every 15 min until 6:13 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "N Mcdowell Blvd at Southpoint Blvd SB"
 -     }
 -    ]
 -   },
@@ -20829,7 +17461,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -21047,7 +17679,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:30 AM",
@@ -21075,273 +17707,6 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=petaluma%3A%3A2&day=Weekday",
-+  "scheduleValidThrough": "2099-12-31",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "[Data provided by 511.org](https://511.org/)",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-+ }
-```
-
-## route-petaluma-2
-
-```diff
-- {
--  "agency": "Petaluma Transit",
--  "route": "3",
--  "name": "3 — Eastside Clockwise",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 60,
--    "shown": "every 60 min",
--    "filter": {
--     "wait": 60,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
--        "value": "every 60 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 93,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 93,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
--        "value": "Irregular"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:30 AM",
--   "last": "5:15 PM",
--   "breaks": [
--    "2:55 PM–4:07 PM"
--   ]
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
--    "from": "Safeway Eastside Transit Center (Washington Square)",
--    "to": "Park Ln & Greenbriar Cir NB",
--    "stops": 32,
--    "trips": 11
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=petaluma%3A%3A3&day=Weekday",
--  "scheduleValidThrough": "2099-12-31",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "[Data provided by 511.org](https://511.org/)",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "Petaluma Transit",
-+  "route": "3",
-+  "name": "3 — Eastside Clockwise",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 60,
-+    "shown": "every 60 min",
-+    "filter": {
-+     "wait": 60,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
-+        "value": "every 60 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 93,
-+    "shown": "Irregular",
-+    "filter": {
-+     "wait": 93,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
-+        "value": "Irregular"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:30 AM",
-+   "last": "5:15 PM",
-+   "breaks": [
-+    "2:55 PM–4:07 PM"
-+   ]
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Senior Ctr/SRJC/ Casa Grande HS/Frates Rd",
-+    "from": "Safeway Eastside Transit Center (Washington Square)",
-+    "to": "Park Ln & Greenbriar Cir NB",
-+    "stops": 32,
-+    "trips": 11
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=petaluma%3A%3A3&day=Weekday",
 +  "scheduleValidThrough": "2099-12-31",
 +  "source": "Atlas's published schedule data for this agency.",
 +  "credit": "[Data provided by 511.org](https://511.org/)",
@@ -21388,7 +17753,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Union City BART Stop 1",
 -        "value": "every 20 min from 6:41 AM"
 -       }
--      ]
+-      ],
+-      "readAt": "Alvarado-Niles & Almaden Bl"
 -     }
 -    ]
 -   },
@@ -21448,7 +17814,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Union City BART Stop 1",
 -        "value": "every 20 min from 3:31 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Alvarado-Niles & Almaden Bl"
 -     }
 -    ]
 -   },
@@ -21505,7 +17872,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -21741,7 +18108,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:02 AM",
@@ -21824,7 +18191,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Union City BART Stop 2",
 -        "value": "every 20 min"
 -       }
--      ]
+-      ],
+-      "readAt": "Whipple Rd & Railroad Ave"
 -     }
 -    ]
 -   },
@@ -21922,7 +18290,8 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -        "label": "to Union City BART Stop 2",
 -        "value": "every 20 min until 7:40 PM"
 -       }
--      ]
+-      ],
+-      "readAt": "Whipple Rd & Railroad Ave"
 -     },
 -     {
 -      "direction": "Westbound",
@@ -21962,7 +18331,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -22238,7 +18607,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:01 AM",
@@ -22413,7 +18782,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": "Westbound",
@@ -22625,7 +18994,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:02 AM",
@@ -22832,7 +19201,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": null,
@@ -23071,7 +19440,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
@@ -23277,7 +19646,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 -   }
 -  ],
 -  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so.",
+-  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
 -  "directionSpans": [
 -   {
 -    "direction": null,
@@ -23552,7 +19921,7 @@ Snapshot release-mxg3fst5. 58 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
