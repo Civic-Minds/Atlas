@@ -190,10 +190,34 @@ export function cardGapsByDirection(stopRoutes: ReturnType<typeof buildStopRoute
   return out;
 }
 
-/** CIV-4975: cardGapsByDirection at one stop, read from the agency's data. */
+/**
+ * CIV-5102 (Atlas-Internal#1575): where each route's trips at one stop go in the period, per direction, as the stop card's
+ * rows (and stop_frequency) name them: the destination of each row the card lists in the period (buildStopRoutes keeps
+ * only rows with trips at the stop then), in the card's order.
+ * stop_now names a direction by these, not by the whole direction's longest pattern (TTC 501 west at Spadina is every
+ * trip to Humber at midday; its direction is named for Long Branch, where only evening and late trips go).
+ */
+export function cardTowardsByDirection(stopRoutes: ReturnType<typeof buildStopRoutes>, period: TimePeriod): Map<string, Map<number, string[]>> {
+  const out = new Map<string, Map<number, string[]>>();
+  for (const sr of stopRoutes) {
+    const byDir = new Map<number, string[]>();
+    for (const b of sr.branches) {
+      const to = towardsName(b.headsign, sr.shortName, sr.longName);
+      if (!to) continue;
+      const list = byDir.get(b.directionId) ?? byDir.set(b.directionId, []).get(b.directionId)!;
+      if (!list.includes(to)) list.push(to);
+    }
+    out.set(sr.shortName, byDir);
+    if (sr.longName && !out.has(sr.longName)) out.set(sr.longName, byDir);
+  }
+  return out;
+}
+
+/** CIV-4975: cardGapsByDirection at one stop, read from the agency's data, with cardTowardsByDirection (CIV-5102). */
 export async function stopCardGaps(agency: CatalogAgency, day: DayType, period: TimePeriod, stopId: string, routeIds: ReadonlySet<string>, routeNames: Awaited<ReturnType<typeof routeIdNames>>) {
   const layers = await stopCardLayers(agency, day, [stopId], routeIds, routeNames);
-  return cardGapsByDirection(buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set([stopId]) }, routesByAgency: { [agency.slug]: new Set(routeIds) }, layers, day, period }), period);
+  const stopRoutes = buildStopRoutes({ siblingIdsByAgency: { [agency.slug]: new Set([stopId]) }, routesByAgency: { [agency.slug]: new Set(routeIds) }, layers, day, period });
+  return { gaps: cardGapsByDirection(stopRoutes, period), towards: cardTowardsByDirection(stopRoutes, period) };
 }
 
 /** #2181: one stop by its ID, for asking about one side of the street when several stops share a name. */
