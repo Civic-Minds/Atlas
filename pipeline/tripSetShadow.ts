@@ -381,7 +381,7 @@ export function stampStretchShadow(
       const own = fs.map(f => ({ headsign: String(f.properties.headsign ?? ''), stopOrder: ((f.properties.stopOrder as string[] | undefined) ?? []) }));
       stretches.tails.forEach((tail, index) => {
         if (named.has(index) || tail.coveredByEndSection) return;
-        const result = nameUnnamedPiece(tail.stops, tail.position, stretches.main?.stops ?? null, own, stopNameOf);
+        const result = nameUnnamedPiece(tail.stops, tail.position, stretches.main?.stops ?? null, own, stopNameOf, tail.originStarts);
         // Read where most of its trips pass, not at the middle of a stretch only some of them run (see busiestStop); only where that stop has more trips than the reference stop.
         const tripsAt = (stop: string) => stretches.timesAtStop?.(stop).tripCount ?? 0;
         const busiest = stretches.timesAtStop ? busiestStop(tail.stops, tripsAt, tail.refStop) : tail.refStop;

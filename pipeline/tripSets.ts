@@ -65,6 +65,9 @@ export interface Stretch {
   coveredByEndSection?: true;
   /** CIV-1959 #1636: where a tail sits against the main stretch in its pattern's travel order (a tail that follows it, comes before it, or neither). Read only to name a piece; nothing published changes with it. */
   position?: 'after' | 'before' | 'between';
+  /** CIV-4956: on a tail before the main stretch, whether any regular pattern starts on it. Where none does, its trips all come in from
+   * another origin leg (RTD 31 toward Evans: the stretch from Federal Blvd & W 104th Ave carries the Front Range CC buses), so it names no row. */
+  originStarts?: boolean;
   /** Travel order. */
   stops: readonly string[];
   /** D2: the middle of the stops most of the stretch's trips serve. */
