@@ -3,7 +3,7 @@ import { nightServiceTierColorExpression, type ColorVisionMode } from '../../../
 import { getAtlasPmtilesUrl, getAtlasOverviewPmtilesUrl } from '../../../lib/mapStyle';
 import { tileRouteKeyExpr } from '../../../../shared/tileFilterExprs';
 import { buildFocusCase, FOCUS_DIM_OPACITY } from '../../../utils/routeFocus';
-import { ROUTE_LINE_WIDTH_BY_ZOOM, ROUTE_LINE_OPACITY_BY_ZOOM, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, OVERVIEW_ROUTE_OPACITY_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint, LIVE_CONTEXT_OPACITY } from './routeStyle';
+import { ROUTE_LINE_WIDTH_BY_ZOOM, ROUTE_LINE_OPACITY_BY_ZOOM, LOCAL_ROUTE_LINE_OPACITY, SELECTED_ROUTE_WIDTH_BY_ZOOM, ROUTE_HIT_WIDTH_PX, OVERVIEW_ROUTE_WIDTH_BY_ZOOM, OVERVIEW_ROUTE_OPACITY_BY_ZOOM, ON_DEMAND_OUTLINE_WIDTH_PX, DEBUG_HIGHLIGHT_WIDTH_BY_ZOOM, QUALIFYING_SEGMENT_WIDTH_BY_ZOOM, SHARED_HOVER_WIDTH_BY_ZOOM, NIGHT_SERVICE_WIDTH_BY_ZOOM, FREQUENT_SERVICE_WIDTH_BY_ZOOM, OVERLAY_ROUTE_OPACITY, frequentServiceColorExpression, contextLinePaint, LIVE_CONTEXT_OPACITY } from './routeStyle';
 import { ON_DEMAND_FOCUSED_PROP } from './onDemandFocus';
 import { stopDotPaint } from './stopStyle';
 import { MAP_HALO, ON_DEMAND_AREA_COLOR, ROUTE_LINE_PLACEHOLDER } from '../../../../shared/rules/colours';
@@ -224,7 +224,7 @@ function addLocalRouteLayers(map: maplibregl.Map) {
     paint: {
       'line-color': ['get', 'localHeadwayColor'],
       'line-width': ROUTE_LINE_WIDTH_BY_ZOOM as any,
-      'line-opacity': 0.9,
+      'line-opacity': LOCAL_ROUTE_LINE_OPACITY,
     },
     layout: { 'line-cap': 'round', 'line-join': 'round', visibility: 'visible' },
   });
