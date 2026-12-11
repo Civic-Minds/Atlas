@@ -1,4 +1,4 @@
-import { COMPARE_PATH, FREQUENCY_PATH, CORRIDORS_APP_PATH, FARES_APP_PATH, HOME_PATH } from '../../shared/rules/paths';
+import { COMPARE_PATH, FREQUENCY_PATH, CORRIDORS_APP_PATH, FARES_APP_PATH, HOME_PATH } from './rules/paths';
 /** The map's views. 'studio' is Atlas Studio (CIV-1828), a view of the map as History is, local only. */
 export type AppId = 'frequency' | 'history' | 'live' | 'night' | 'bustang' | 'studio';
 

@@ -40,6 +40,7 @@ export default defineConfig({
                     include: [
                         'src/**/*.test.ts',
                         'shared/**/*.test.ts',
+                        'mcp/**/*.test.ts',
                         'scripts/**/*.test.ts',
                         'api/**/*.test.ts',
                         'local-api/**/*.test.ts',

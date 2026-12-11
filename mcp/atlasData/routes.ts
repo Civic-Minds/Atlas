@@ -10,7 +10,7 @@ import { routeGroupKey } from '../../shared/routeGroupKey';
 import { normalizeRouteFilterFeatures, readingPassesHeadwayFilter } from '../../shared/routeHeadwayFilter';
 import { compareRouteNumber } from '../../shared/sortCompare';
 import { modeLabel, effectiveMode } from '../../shared/modes';
-import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 import { routeRuns, runsEveryHour } from '../../shared/routeRuns';
 import { ROUTE_TEXT_MATCH_MAX, routeTextMatchRank } from '../../shared/routeMatch';
 import { joinList } from '../../shared/overflowText';

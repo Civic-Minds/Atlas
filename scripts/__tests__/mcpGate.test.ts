@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { mayRedistribute } from '../../shared/rules/redistribution';
 import { GATE_DATA_CAP_BYTES, gateDiff, type GateCall, type GatePin, type GateSnapshot } from '../../mcp/gate/gateFiles';
 
-const GATE = resolve(import.meta.dirname, '../mcp/gate');
+const GATE = resolve(import.meta.dirname, '../../mcp/gate');
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(GATE, name), 'utf8')) as T;
 const snapshot = read<GateSnapshot>('snapshot.json');
 const calls = read<GateCall[]>('calls.json');

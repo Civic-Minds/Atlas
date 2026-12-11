@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { ShapeProperties } from '../src/hooks/useIntervalStats';
+import type { ShapeProperties } from '../shared/cardTypes';
 import { PERIOD_KEYS } from '../shared/config';
 import { PERIOD_MINUTES } from '../shared/rules/periods';
 import { cardGroupLines } from '../shared/routeCardRows';

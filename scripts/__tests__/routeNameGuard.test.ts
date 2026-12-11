@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 // CIV-3509: every MCP answer names a route as the map does, through mcp/routeName.ts (routeLabels). This fails on
 // a tool output built from the feed's raw names: `name: x.longName`, `${x.name} ${x.longName}` or `${l[0]} ${l[1]}`.
-const DIR = join(__dirname, '..', 'mcp');
+const DIR = join(__dirname, '../../mcp');
 const RAW = [
   /\bname:\s*[\w.]+\.longName\b/,
   /\$\{\s*[\w.]+\.name\s*\}\s*\$\{\s*[\w.]+\.longName\s*\}/,

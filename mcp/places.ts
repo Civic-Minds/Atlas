@@ -7,7 +7,7 @@ import naPlaces from '../shared/data/na-places.json';
 // CIV-3289: towns of 20,000 to 49,999 too, for lookup only ("Poughkeepsie", "Eureka" found nothing). Kept apart so the
 // pipeline's city naming (pipeline/deriveCities.ts), which reads na-places.json alone, is unchanged.
 import naPlaces20k from '../shared/data/na-places-20k.json';
-import { REGION_TILES } from '../src/data/regionTileGrid';
+import { REGION_TILES } from '../shared/regionTileGrid';
 
 export interface Place { name: string; lat: number; lon: number; region: string; population: number }
 

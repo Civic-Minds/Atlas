@@ -16,9 +16,9 @@
  * match, so they are ignored.
  */
 import { NOW_PERIOD } from './nowPeriod';
-import { AREA_INDEX, AREA_PARAM, areaMatchingSelection, lookupArea, type AreaIndex } from '../../shared/areaIndex';
-import { FEATURES } from '../../shared/config';
-import { filterModeOptions } from '../../shared/modes';
+import { AREA_INDEX, AREA_PARAM, areaMatchingSelection, lookupArea, type AreaIndex } from './areaIndex';
+import { FEATURES } from './config';
+import { filterModeOptions } from './modes';
 import {
   MAP_URL, AGENCIES_PARAM, HIDE_AGENCIES_PARAM, MODES_PARAM, COMPARE_DAY_PARAM, COMPARE_PERIOD_PARAM, COMPARE_HEADWAY_PARAM,
   HISTORY_AGENCY_PARAM, HISTORY_ROUTE_PARAM, HISTORY_YEAR_PARAM, HISTORY_REGION_PARAM, HISTORY_ROUTE_QUERY_PARAM,
@@ -312,9 +312,9 @@ export function encodeFullDayUrlState(state: FullDayUrlState, defaultDirection: 
  *   - `routes=<key>,<key>`: the chooser for overlapping routes, named by its route keys (not a
  *     click point) so the link opens the same list wherever the map is.
  */
-export { AGENCY_CARD_PARAM } from '../../shared/pagePaths';
-import { AGENCY_CARD_PARAM } from '../../shared/pagePaths';
-import { HOME_PATH } from '../../shared/rules/paths';
+export { AGENCY_CARD_PARAM } from './pagePaths';
+import { AGENCY_CARD_PARAM } from './pagePaths';
+import { HOME_PATH } from './rules/paths';
 
 /** The agency card's slug from a link, or null. Slugs are [a-z0-9-]; anything else is ignored. */
 export function parseAgencyCardParam(search: string | URLSearchParams): string | null {

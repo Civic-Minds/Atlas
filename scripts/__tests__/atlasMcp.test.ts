@@ -198,7 +198,7 @@ describe('time windows that start after midnight (CIV-1840)', () => {
     expect(HOURLY_NOTE).toMatch(/measured at the same stop as the map \(timesAt\)/);
     expect(HOURLY_NOTE).toMatch(/or the branch's end stop where it has none/);
     expect(HOURLY_NOTE).not.toMatch(/reach its end stop/);
-    const tools = readFileSync(resolve(__dirname, '../mcp/tools.ts'), 'utf8');
+    const tools = readFileSync(resolve(__dirname, '../../mcp/tools.ts'), 'utf8');
     expect(tools).toContain('hourlyNote: data.HOURLY_NOTE');
   });
 });
@@ -425,7 +425,7 @@ describe('Live files in the private bucket (CIV-1860)', () => {
   });
 
   it('the builder prints counts only: no agency, route or figure in its log lines', () => {
-    const src = readFileSync(resolve(__dirname, '../mcp/releaseLivePrivate.ts'), 'utf8');
+    const src = readFileSync(resolve(__dirname, '../../mcp/releaseLivePrivate.ts'), 'utf8');
     const logs = src.match(/console\.(log|error|warn)\([^;]*\);/g) ?? [];
     expect(logs.length).toBeGreaterThan(0);
     for (const line of logs) expect(line).not.toMatch(/\$\{(slug|route|coverage|built|manifest|summary|title|e)\b/);

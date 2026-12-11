@@ -9,8 +9,8 @@ import type { PeriodKey } from '../shared/config';
 import { DAY_TYPES, type DayType } from '../shared/rules/days';
 import { PUBLIC_TIER_MAXES } from '../shared/rules/frequency';
 import { SITE_URL } from '../shared/rules/paths';
-import { MAP_URL } from '../src/utils/urlSchema';
-import { AGENCIES_PARAM } from '../src/utils/shareUrlState';
+import { MAP_URL } from '../shared/urlSchema';
+import { AGENCIES_PARAM } from '../shared/shareUrlState';
 import { buildRouteKey } from '../shared/routeKey';
 import { isoDate } from '../shared/dateText';
 import { noEndDateValidThrough } from '../shared/agencyPages';
@@ -24,7 +24,7 @@ import { stopNameNamesOther } from '../shared/stopNameText';
 export type Args = Record<string, unknown>;
 
 /**
- * A link to the same view on the Atlas map, built from the map's own link parameters (src/utils/urlSchema.ts): the
+ * A link to the same view on the Atlas map, built from the map's own link parameters (shared/urlSchema.ts): the
  * route card, or the agencies with a frequency filter, a day and a part of the day. The map always shows the live
  * release, so a link opens on the newest schedule; the answer's scheduleValidThrough says which one that is.
  */

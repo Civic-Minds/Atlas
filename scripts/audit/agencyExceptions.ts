@@ -167,7 +167,7 @@ export const isComplete = (e: Pick<ConfigException, 'reason' | 'link' | 'date'>)
 
 // ---- Code: agency slugs named in non-test source ----
 
-const CODE_DIRS = ['pipeline', 'shared', 'src', 'scripts', 'api', 'local-api', 'workers'];
+const CODE_DIRS = ['pipeline', 'shared', 'src', 'mcp', 'scripts', 'api', 'local-api', 'workers'];
 const SLUG_LITERAL = /['"`]([a-z0-9][a-z0-9-]*)(?:::[^'"`\n]*)?['"`]/g;
 const SKIP_PATH = /(^|\/)(node_modules|__tests__|data)(\/|$)|\.(test|spec)\.[cm]?[jt]sx?$/;
 

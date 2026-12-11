@@ -1,12 +1,12 @@
-import type { LiveVehicle } from '../context/LiveVehiclesMapOverlay';
-import { compareRouteNumber } from '../../shared/sortCompare';
-import { projectOntoSegment } from '../../shared/geoDistance';
-import { directionBranchFallback } from '../../shared/headsignDisplay';
-import { feedPlaceName } from '../../shared/nameCase';
+import type { LiveVehicle } from './liveTypes';
+import { compareRouteNumber } from './sortCompare';
+import { projectOntoSegment } from './geoDistance';
+import { directionBranchFallback } from './headsignDisplay';
+import { feedPlaceName } from './nameCase';
 import { streetJoin } from './stopLabel';
-import { withToPrefix } from '../../shared/format';
-import { metresBetween } from '../../shared/geoDistance';
-import { SAME_STOP_M } from '../../shared/rules/live';
+import { withToPrefix } from './format';
+import { metresBetween } from './geoDistance';
+import { SAME_STOP_M } from './rules/live';
 
 /** Live's route list order: by agency slug, then route number in natural order ("2" < "10", "7A" < "7B"). */
 export function compareLiveRoutes(

@@ -8,7 +8,7 @@ import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, type NightServiceFrequency, NIGHT_
 import { routeName } from './routeName';
 import { periodWithHours } from '../shared/config';
 import { compareRouteNumber } from '../shared/sortCompare';
-import { nightRuleText } from '../src/content/researchRules';
+import { nightRuleText } from '../shared/researchRules';
 import { headwayOrBetter } from '../shared/headwayText';
 import * as data from './atlasData';
 import { needAgency, SOURCE, validThrough, type Args } from './toolHelpers';

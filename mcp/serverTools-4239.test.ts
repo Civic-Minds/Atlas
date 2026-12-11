@@ -8,7 +8,7 @@ import { coverageHandlers } from './coverageTools';
 import { SERVER_TOOLS, serverHandlers } from './serverTools';
 
 const src = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const SERVERS = { local: src('./atlas-mcp.ts'), hosted: src('../../workers/atlas-mcp/src/index.ts') };
+const SERVERS = { local: src('./atlas-mcp.ts'), hosted: src('../workers/atlas-mcp/src/index.ts') };
 
 describe('one tool list for both MCP servers (CIV-4239)', () => {
   it('lists the same tools, names and descriptions, as each server built for itself before', () => {
@@ -21,7 +21,7 @@ describe('one tool list for both MCP servers (CIV-4239)', () => {
   });
 
   it.each(Object.entries(SERVERS))('the %s server takes its tools from serverTools, not its own handler list', (_, text) => {
-    expect(text).toMatch(/from '[./]*(scripts\/mcp\/)?serverTools'|import\('\.\/serverTools'\)/);
+    expect(text).toMatch(/from '[./]*(mcp\/)?serverTools'|import\('\.\/serverTools'\)/);
     for (const own of ['liveNowHandlers', 'onDemandHandlers', 'nightHandlers', 'coverageHandlers', 'withScheduleWarning']) expect(text).not.toContain(own);
   });
 });

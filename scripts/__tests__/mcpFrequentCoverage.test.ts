@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { coverageHandlers } from '../../mcp/coverageTools';
-import coverageFile from '../../src/data/frequent-coverage-metros.json';
+import coverageFile from '../../shared/data/frequent-coverage-metros.json';
 
 // CIV-2013: the tool serves the chart's default window, the first.
 const coverageMetros = coverageFile.windows[0];

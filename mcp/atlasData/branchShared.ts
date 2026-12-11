@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { PERIOD_MINUTES } from '../../shared/rules/periods';
 import { cardGroupLines } from '../../shared/routeCardRows';
 import { sharedStopIdsForBranches } from '../../shared/routeCardTrunk';

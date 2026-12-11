@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { describe, expect, it, vi } from 'vitest';
 
-const READERS = /^(src|shared|local-api|scripts\/mcp|workers\/atlas-live-read\/src|workers\/atlas-mcp\/src)\/.+\.(ts|tsx)$/;
+const READERS = /^(src|shared|local-api|mcp|workers\/atlas-live-read\/src|workers\/atlas-mcp\/src)\/.+\.(ts|tsx)$/;
 const NOT_READERS = /(__tests__|\.test\.|\.d\.ts$)/;
 
 /** Mac paths and the local API: never in a reader. */

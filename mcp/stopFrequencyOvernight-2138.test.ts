@@ -33,7 +33,7 @@ describe('stop_frequency Overnight rows (#2138)', () => {
   it('reads every period from shared PERIOD_KEYS, with no Overnight shortcut', () => {
     const src = readFileSync(join(import.meta.dirname, 'atlasData/stopsNear.ts'), 'utf8');
     expect(src).toMatch(/for \(const period of PERIOD_KEYS\)/);
-    expect(src).toMatch(/from '\.\.\/\.\.\/\.\.\/shared\/config'/);
+    expect(src).toMatch(/from '\.\.\/\.\.\/shared\/config'/);
     expect(src).not.toMatch(/overnightCard \? null/);
     expect(src).not.toMatch(/['"]overnight['"]\s*,\s*['"]|\[\s*['"]am['"]/);
   });

@@ -5,7 +5,7 @@
  * never worked out here. CIV-2013: the file holds one run per weekday window; the tool serves the chart's default window
  * (the first, 7 AM–7 PM) and names it.
  */
-import coverageFile from '../src/data/frequent-coverage-metros.json';
+import coverageFile from '../shared/data/frequent-coverage-metros.json';
 import { timeRange } from '../shared/timeText';
 import { stopMatchText } from '../shared/stopNameText';
 import { decimalText } from '../shared/numberText';

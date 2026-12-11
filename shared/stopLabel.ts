@@ -1,7 +1,7 @@
-import { nameCase } from '../../shared/format';
+import { nameCase } from './format';
 
-export { shortStopName } from '../../shared/liveStopName';
-import { shortStopName } from '../../shared/liveStopName';
+export { shortStopName } from './liveStopName';
+import { shortStopName } from './liveStopName';
 
 
 /**

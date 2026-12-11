@@ -1,11 +1,11 @@
-import { dayPlural, type DayType } from '../../shared/dayTypes';
-import { FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import type { NightServiceFrequency } from '../../shared/nightService';
-import { joinList } from '../../shared/overflowText';
-import { headwayOrBetter } from '../../shared/headwayText';
-import { OVERNIGHT_STORY } from '../../shared/researchStories';
-import { PERIOD_LABELS } from '../../shared/rules/periods';
-import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
+import { dayPlural, type DayType } from './dayTypes';
+import { FREQUENT_WINDOW_LABELS, type FrequentServiceFrequency, type FrequentServiceWindow } from './frequentService';
+import type { NightServiceFrequency } from './nightService';
+import { joinList } from './overflowText';
+import { headwayOrBetter } from './headwayText';
+import { OVERNIGHT_STORY } from './researchStories';
+import { PERIOD_LABELS } from './rules/periods';
+import { NIGHT_HOURS_LABEL } from './nightService';
 
 /** The rule shown in each research mode's info panel, always using the numbers currently selected. */
 

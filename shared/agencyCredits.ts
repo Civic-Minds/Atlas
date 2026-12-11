@@ -1,7 +1,7 @@
-import type { AgencyDataLicense } from '../../shared/agencyCatalog';
-import { FEED_CREDITS, type FeedCreditKey } from '../../shared/feedCredits';
-import { scheduleDataCredit } from '../../shared/noticeCopy';
-import { agencyNames, type AgencyNameInput } from '../../shared/agencyName';
+import type { AgencyDataLicense } from './agencyCatalog';
+import { FEED_CREDITS, type FeedCreditKey } from './feedCredits';
+import { scheduleDataCredit } from './noticeCopy';
+import { agencyNames, type AgencyNameInput } from './agencyName';
 
 /** One agency's data credit (CIV-461): its name for the map pill, its licence page, and the sentence it is credited with. */
 export interface AgencyCredit {

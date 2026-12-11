@@ -6,7 +6,7 @@
 import { PERIOD_KEYS, type PeriodKey, periodWithHours } from '../shared/config';
 import { clockTime } from '../shared/timeText';
 import { dayTypeOfDow, type DayType } from '../shared/rules/days';
-import { periodKeyForHour, toGtfsHour } from '../shared/rules/periods';
+import { periodKeyForHour } from '../shared/rules/periods';
 import { LIVE_AGENCY_TIMEZONES } from '../shared/livePollingConfig';
 
 export interface NowInfo {
@@ -31,15 +31,8 @@ export const isNow = (v: unknown) => typeof v === 'string' && /^\s*(now|right no
 
 const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-/**
- * #1690: the service day a local clock time belongs to, for every "now" tool. Before 6 AM is the previous day's service
- * (the late and overnight periods run to 6 AM, written 24:00 and later), so 12:37 AM Sunday is Saturday's late period.
- * `dow` is the local day of the week (0 = Sunday).
- */
-export function serviceDayOf(dow: number, hour: number): { day: DayType; afterMidnight: boolean } {
-  const afterMidnight = toGtfsHour(hour) >= 24;
-  return { day: dayTypeOfDow(afterMidnight ? (dow + 6) % 7 : dow), afterMidnight };
-}
+export { serviceDayOf } from '../shared/serviceDay';
+import { serviceDayOf } from '../shared/serviceDay';
 
 /**
  * The agency's "now". The time zone is the agency's own (config/agencies/<slug>.json, from its feed), else Live's table;

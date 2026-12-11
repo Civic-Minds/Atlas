@@ -1,15 +1,15 @@
-import { PERIOD_KEYS } from '../../shared/config';
-import { DAYTIME_PERIOD_KEYS } from '../../shared/rules/periods';
-import type { DayType } from '../hooks/useIntervalStats';
+import { PERIOD_KEYS } from './config';
+import { DAYTIME_PERIOD_KEYS } from './rules/periods';
+import type { DayType } from './rules/days';
 import { NOW_PERIOD, type PeriodSetting } from './nowPeriod';
-import { DAY_TYPES } from '../../shared/dayTypes';
-import type { DashboardBand } from '../../shared/liveDashboard';
-import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, type NightServiceFrequency } from '../../shared/nightService';
-import { parseFrequentServiceDays, type FrequentServiceFrequency, type FrequentServiceWindow } from '../../shared/frequentService';
-import type { MapMeasure } from '../apps/live/components/routeMapModel';
+import { DAY_TYPES } from './dayTypes';
+import type { DashboardBand } from './liveDashboard';
+import { NIGHT_GRADE_STRICTEST, NIGHT_GRADE_WIDEST, type NightServiceFrequency } from './nightService';
+import { parseFrequentServiceDays, type FrequentServiceFrequency, type FrequentServiceWindow } from './frequentService';
+import type { MapMeasure } from './liveTypes';
 import { currentAgencyKey } from './formerSlugs';
-import { AREA_PARAM } from '../../shared/areaIndex';
-import { AGENCY_CARD_PARAM } from '../../shared/rules/paths';
+import { AREA_PARAM } from './areaIndex';
+import { AGENCY_CARD_PARAM } from './rules/paths';
 
 /**
  * Every view's link parameters, declared once (CIV-1011 #11, CIV-1139): each one's key, the older names a shared

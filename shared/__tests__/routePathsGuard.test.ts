@@ -19,6 +19,8 @@ const HAND_TYPED = new RegExp(`(['"\`}]|\\^\\\\)/?\\\\?/(${PREFIXES.join('|')})(
 /** Bucket keys, not site addresses: the on-demand export's files (CIV-4895). Release folders use shared/rules/paths.ts (CIV-5026). */
 const ALLOWED: Record<string, readonly string[]> = {
   'shared/onDemand/onDemandExport.ts': ['${base}/agencies/'],
+  // CIV-5080: a file path (the MCP's folder), not the /mcp page.
+  'mcp/goldenRun.mjs': ['${root}/mcp/'],
 };
 
 describe('route paths come from shared/rules/paths.ts (CIV-4895)', () => {

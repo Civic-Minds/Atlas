@@ -1,7 +1,7 @@
 import type { McpAgency, McpStop } from '../../shared/mcpStore';
 import { type DayType } from '../../shared/rules/days';
 import { hourRange } from '../../shared/timeText';
-import type { ShapeProperties } from '../../src/hooks/useIntervalStats';
+import type { ShapeProperties } from '../../shared/cardTypes';
 import { joinList } from '../../shared/overflowText';
 import { headwayEvery } from '../../shared/headwayText';
 import { feedPlaceName } from '../../shared/nameCase';

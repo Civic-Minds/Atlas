@@ -5,7 +5,7 @@ import type { McpAgency } from '../../shared/mcpStore';
 import { andOthers, joinList } from '../../shared/overflowText';
 import { PARENT_AGENCIES } from '../../shared/parentAgencyList';
 import { mayRedistribute, redistributionExclusion } from '../../shared/rules/redistribution';
-import { agencyCredit } from '../../src/utils/agencyCredits';
+import { agencyCredit } from '../../shared/agencyCredits';
 import { store } from './state';
 /** CIV-4328 (#2220): a decline the model passed on without the map pointer. Said as an instruction, in both declines. */
 export const MAP_STILL_SHOWS = 'The Atlas map still shows it: tell the person so and point them to the map.';

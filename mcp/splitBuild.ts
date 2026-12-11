@@ -3,7 +3,7 @@ import { DAY_TYPES } from '../shared/rules/days';
 import { splitPaths, type SplitRows, type SplitStop } from '../shared/mcpSplitStore';
 import type { AtlasStore, IndexedAgency, McpAgency, McpHistoryAgency } from '../shared/mcpStore';
 import { buildHistoryNetwork } from './historyNetwork';
-import { routeDirectionLabels } from '../src/utils/liveGrouping';
+import { routeDirectionLabels } from '../shared/liveGrouping';
 import { currentStore, labelsOf, rankAgencyOf, routeNameLine, routesOn, summarize, waitsOf } from './atlasData';
 
 type Files = Array<[string, unknown]>;

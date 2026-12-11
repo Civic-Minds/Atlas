@@ -3,7 +3,7 @@
  * same agency, route and stop. shared/data/former-slugs.json is written from each agency config's `formerSlugs` by
  * scripts/build-area-page-list.ts, which also writes the /agencies/<old> page redirects.
  */
-import formerSlugData from '../../shared/data/former-slugs.json';
+import formerSlugData from './data/former-slugs.json';
 
 const FORMER: Readonly<Record<string, { slug: string; idPrefix?: string }>> = formerSlugData;
 

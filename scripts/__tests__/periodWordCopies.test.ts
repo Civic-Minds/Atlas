@@ -8,8 +8,8 @@ import { expectOnlyShrinks, stripComments } from '../../shared/__tests__/onlyShr
 // peak'", "['midday', 'midday']") is a copy that can drift; today's copies are a per-file baseline that only shrinks.
 const SOURCES = new Set(['shared/rules/periods.ts', 'shared/periodWords.ts', 'mcp/allDayLabel.ts']);
 // The MCP's test questions are what a person types, not labels Atlas prints.
-const USER_TYPED = /^scripts\/mcp\/[^/]+\.mjs$/;
-const FILES = execSync('git ls-files src shared pipeline scripts local-api api workers', { encoding: 'utf8' })
+const USER_TYPED = /^mcp\/[^/]+\.mjs$/;
+const FILES = execSync('git ls-files src shared pipeline mcp scripts local-api api workers', { encoding: 'utf8' })
   .split('\n')
   .filter(f => /\.(ts|tsx|mts|mjs)$/.test(f) && !/__tests__\/|\.test\.|\.spec\.|\.d\.ts$/.test(f))
   .filter(f => !SOURCES.has(f) && !USER_TYPED.test(f));

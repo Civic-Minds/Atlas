@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { ShapeProperties } from '../src/hooks/useIntervalStats';
+import type { ShapeProperties } from '../shared/cardTypes';
 import { buildDirectionGroups } from '../shared/routeCardDirectionGroups';
 import { buildRouteCardModel, cardGroupLines } from '../shared/routeCardRows';
 import { routeCardDirectionOrder } from '../shared/routeCardRoute';

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { feedPlaceName } from '../../../shared/nameCase';
-import { riderHeadsign, routeDirectionLabels } from '../liveGrouping';
+import { riderHeadsign, routeDirectionLabels } from '../../../shared/liveGrouping';
 import { clearLiveDashboardCache, fetchLiveDashboard } from '../../lib/liveDashboardFetch';
 
 // CIV-2915 (Ryan, 2026-11-25, on Live's Hamilton list: "Is this font different", then "1"): destinations a feed sends in

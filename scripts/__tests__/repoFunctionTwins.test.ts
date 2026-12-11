@@ -7,7 +7,7 @@ import { expectOnlyShrinks, stripComments } from '../../shared/__tests__/onlyShr
 // inside the MCP; this looks at every exported function under src, shared, scripts, local-api, api, pipeline and workers
 // (tests excluded; CIV-3939 added pipeline and workers). A
 // name defined in a second file fails; renaming or merging one lowers its count (lock it in with SHRINK_BASELINES=1).
-const FILES = execSync('git ls-files src shared scripts local-api api pipeline workers', { encoding: 'utf8' })
+const FILES = execSync('git ls-files src shared mcp scripts local-api api pipeline workers', { encoding: 'utf8' })
   .split('\n').filter(f => /\.(ts|tsx|mts)$/.test(f) && !/\.test\.|__tests__\/|\.d\.ts$|\.generated\./.test(f));
 
 describe('exported function names mean one thing across the repo (CIV-3938)', () => {

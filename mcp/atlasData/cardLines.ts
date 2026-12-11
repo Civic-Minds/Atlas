@@ -1,4 +1,4 @@
-import type { ShapeProperties, TimePeriod } from '../../src/hooks/useIntervalStats';
+import type { ShapeProperties, TimePeriod } from '../../shared/cardTypes';
 import { buildDirectionGroups, type RouteCardDirectionGroup } from '../../shared/routeCardDirectionGroups';
 import { buildRouteCardModel, cardGroupLines, type RouteCardModel } from '../../shared/routeCardRows';
 import { labelDirectionGroups } from '../../shared/directionLabel';

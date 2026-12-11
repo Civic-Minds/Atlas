@@ -1,11 +1,11 @@
-import { routesForYear, shapeForYear, snapshotValue, type HistoryShapesFile, type HistorySnapshotLike, type HistoryRouteLike, type SnapshotValue } from '../../shared/historyV2Reader';
-import type { HeadwayByPeriod, PeriodKey } from '../../shared/config';
-import type { TimePeriod } from '../hooks/useIntervalStats';
-import { isDrawableLineCoordinates } from '../../shared/routeGeometry';
-import { localRouteHeadwayColor } from '../components/Interval/map/routeStyle';
-import type { ColorVisionMode } from '../../shared/colors';
-import type { DayType } from '../../shared/dayTypes';
-import { headwayFilterApplies } from '../../shared/routeHeadwayFilter';
+import { routesForYear, shapeForYear, snapshotValue, type HistoryShapesFile, type HistorySnapshotLike, type HistoryRouteLike, type SnapshotValue } from './historyV2Reader';
+import type { HeadwayByPeriod, PeriodKey } from './config';
+import type { TimePeriod } from './cardTypes';
+import { isDrawableLineCoordinates } from './routeGeometry';
+import { localRouteHeadwayColor } from './colors';
+import type { ColorVisionMode } from './colors';
+import type { DayType } from './dayTypes';
+import { headwayFilterApplies } from './routeHeadwayFilter';
 
 /**
  * One route drawn in History's year view (#1028 batch A). The routes routesForYear lists for the year: each route's own

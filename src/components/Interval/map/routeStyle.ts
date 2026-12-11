@@ -306,11 +306,7 @@ export function buildEffectiveHeadwayColorExpression(period: TimePeriod, mode: C
   return ['let', 'colourHeadway', tileFilterColourHeadwayExpr(period), expression];
 }
 
-export function localRouteHeadwayColor(headway: unknown, mode: ColorVisionMode): string {
-  const value = typeof headway === 'number' && Number.isFinite(headway) ? headway : Infinity;
-  const tiers = getHeadwayTiers(mode);
-  return tiers.find(tier => value <= tier.max)?.color ?? tiers[tiers.length - 1].color;
-}
+export { localRouteHeadwayColor } from '../../../../shared/colors';
 
 export function buildFriendlyRouteWidthExpression(headwayExpr: unknown): any {
   const widthForZoom = (base: number) => ['case',

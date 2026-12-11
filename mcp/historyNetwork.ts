@@ -8,8 +8,8 @@ import { DAY_TYPES, type DayType } from '../shared/rules/days';
 import { routesForYear, yearsAvailable, type HistoryRouteLike, type HistorySnapshotLike } from '../shared/historyV2Reader';
 import type { HistoryNetwork, NetworkCell } from '../shared/historyNetwork';
 import type { McpHistoryAgency } from '../shared/mcpStore';
-import { historyDayPeriodValue, passesHistoryLimit } from '../src/utils/historyYearMap';
-import { usableSnapshots } from '../src/utils/snapshotOrder';
+import { historyDayPeriodValue, passesHistoryLimit } from '../shared/historyYearMap';
+import { usableSnapshots } from '../shared/snapshotOrder';
 import type { SnapshotValue } from '../shared/historyV2Reader';
 
 type Snap = HistorySnapshotLike & Record<string, unknown>;

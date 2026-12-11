@@ -8,7 +8,7 @@ const [,, link, label = 'run'] = process.argv;
 const WORKER = process.env.WORKER_NAME ?? 'atlas-studio-mcp-perf';
 const CONFIG = process.env.WORKER_CONFIG ?? 'wrangler.perf.jsonc';
 const WRANGLER = ['--yes', 'wrangler@4.164.0'];
-const cwd = new URL('../../workers/atlas-mcp/', import.meta.url).pathname;
+const cwd = new URL('../workers/atlas-mcp/', import.meta.url).pathname;
 const calls = [
   ['@ping', {}], ['@tools/list', {}],
   ['list_agencies', { query: 'hamilton' }],

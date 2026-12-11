@@ -12,7 +12,7 @@ import { metresBetween } from '../shared/geoDistance';
 import { insideRings } from '../shared/sharePreview';
 import { MCP_POINTER_RECHECK_MS, NEARBY_SEARCH_METERS, ON_DEMAND_ZONES_MAX } from '../shared/rules/limits';
 import { BETA_SERVICE_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE, onDemandPickupSentence } from '../shared/noticeCopy';
-import { ON_DEMAND_NOT_MAPPED } from '../src/data/onDemandCoverage';
+import { ON_DEMAND_NOT_MAPPED } from '../shared/onDemandCoverage';
 import * as data from './atlasData';
 import type { Args } from './toolHelpers';
 import { MCP_ANSWER_NOTES } from './answerNotes';

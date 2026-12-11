@@ -173,7 +173,7 @@ describe('stop_frequency\'s every-route reading from the timetable (CIV-3264, #1
     expect(trips.stopReadingKey(true)).toBe('thisRoute');
     expect(trips.stopReadingKey(false)).toBe('allRoutes');
     // Guard: the handler names the key only through stopReadingKey, never a hand-typed allRoutes.
-    const src = readFileSync(join(import.meta.dirname, '../mcp/tools.ts'), 'utf8');
+    const src = readFileSync(join(import.meta.dirname, '../../mcp/tools.ts'), 'utf8');
     const handler = src.slice(src.indexOf('stop_frequency: async'), src.indexOf('route_history: async'));
     expect(handler).toMatch(/\[trips\.stopReadingKey\(oneRoute\)\]: reading/);
     expect(handler).not.toMatch(/\ballRoutes\b/);

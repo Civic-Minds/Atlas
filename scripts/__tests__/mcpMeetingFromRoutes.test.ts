@@ -64,7 +64,7 @@ describe('meetingFromRoutes', () => {
         else if (/\.(ts|mts|mjs)$/.test(name) && !/\.test\.ts$/.test(name)) files.push(path);
       }
     };
-    for (const d of ['scripts', 'workers', 'shared']) walk(join(root, d));
+    for (const d of ['mcp', 'scripts', 'workers', 'shared']) walk(join(root, d));
     const copy = /\.filter\(\s*f\s*=>\s*figurePasses\(f,\s*every\)\)\.sort\(|leftOut:\s*figures\.filter\(\s*f\s*=>\s*leftOutByRule\(/;
     const hits = files.filter(f => copy.test(readFileSync(f, 'utf8'))).map(f => relative(root, f));
     expect(hits).toEqual(['mcp/atlasData/routes.ts']);
