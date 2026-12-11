@@ -1,10 +1,10 @@
 /**
  * CIV-4813 (Ryan, 2026-12-09, picked 1: "1 then look into the 6?"): route_standards counts a period's first and last waits
- * (CIV-238, pipeline/edgeWaits.ts) for any stated frequency, not only the map's five, and for the part of a period a clock
+ * (CIV-238, shared/edgeWaits.ts) for any stated frequency, not only the map's five, and for the part of a period a clock
  * span cuts ("6 AM to midnight": the wait from the last trip to midnight). route_standards only; the map is unchanged.
  * The waits are read from the route's trip starts in the published timetable, both directions together.
  */
-import { edgeWaitBreaks } from '../../../pipeline/edgeWaits';
+import { edgeWaitBreaks } from '../../../shared/edgeWaits';
 import { violationShareFor, edgeWaitBit } from '../../../shared/rules/frequency';
 import { PERIOD_MINUTES } from '../../../shared/config';
 import type { PeriodKey } from '../../../shared/config';

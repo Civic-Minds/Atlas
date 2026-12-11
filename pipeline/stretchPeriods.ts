@@ -4,7 +4,7 @@
  */
 import { PERIOD_KEYS, PERIOD_MINUTES, SPARKLINE_HOURS, MINUTES_PER_DAY, type PeriodKey } from '../shared/config.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY, periodFilterValue } from '../shared/periodEligibility.js';
-import { edgeWaitFailMask } from './edgeWaits.js';
+import { edgeWaitFailMask } from '../shared/edgeWaits.js';
 import type { StretchRowValues } from '../shared/routeProperties.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { ALL_DAY_MIN_COVERAGE, BURST_MAX_SPAN_MINUTES, MIN_PEAK_BLOCK_DEPARTURES, MIN_SCHEDULE_DEPARTURES } from './scheduleShapeRules.js';
@@ -254,7 +254,7 @@ export function stretchRowValues(s: Stretch): StretchRowValues {
 /**
  * CIV-3694 (Strategy, 2026-12-01): the card says when service starts or stops whenever the wait before a period's first
  * departure or after its last one fails the public grade the row's value reads at (or a slower one), as the filter's CIV-238 edge-wait mask
- * reads it (edgeWaits.ts), not only when that wait is the row's value: the stretch reader leaves a true start or end of
+ * reads it (shared/edgeWaits.ts), not only when that wait is the row's value: the stretch reader leaves a true start or end of
  * service out of the value. Existing words only, so the filter value and the map are unchanged:
  * - a period that slows and then ends the day (no departure after it): slowEndEdge's "every N min until <T>, then every M
  *   min", M being the longest gap after T (OC Transpo 1 to Blair, weekday late: every 8 to 12:11 AM, every 15 to 1:11 AM);

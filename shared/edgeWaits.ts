@@ -9,7 +9,7 @@
  * PUBLIC_TIER_MAXES[i] on their own but the period fails it once its edge waits count. The filter fails a route at that
  * grade (shared/tileFilterExprs.ts); the route's own numbers are unchanged.
  */
-import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_MINUTES, GRACE_PERCENT, PUBLIC_TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../shared/rules/frequency.js';
+import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_MINUTES, GRACE_PERCENT, PUBLIC_TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from './rules/frequency.js';
 import { determineTier } from './tierDeterminer.js';
 
 /** `times`: the stretch's departures (minutes, sorted, the day's whole list); [start, end): the period window. */

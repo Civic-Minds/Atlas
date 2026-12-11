@@ -93,7 +93,7 @@ export const GRACE_FLOOR_MIN_GAPS = 8;
 export const EDGE_GAP_ALLOWANCE_MINUTES = 10;
 
 
-/** CIV-238: the bit a public grade has in a route's edge-wait mask (pipeline/edgeWaits.ts), or null for any other number. */
+/** CIV-238: the bit a public grade has in a route's edge-wait mask (shared/edgeWaits.ts), or null for any other number. */
 export function edgeWaitBit(grade: number): number | null {
   const i = PUBLIC_TIER_MAXES.indexOf(grade);
   return i < 0 ? null : 2 ** i;

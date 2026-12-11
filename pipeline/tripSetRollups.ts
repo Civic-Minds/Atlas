@@ -5,7 +5,7 @@
  */
 import { NIGHT_GRADES } from '../shared/nightService.js';
 import { PERIOD_COVERAGE_MAX_HEADWAY } from '../shared/periodEligibility.js';
-import { edgeWaitFailMask } from './edgeWaits.js';
+import { edgeWaitFailMask } from '../shared/edgeWaits.js';
 import { DEFAULT_CRITERIA } from './defaults.js';
 import { ALL_DAY_MIN_COVERAGE, MIN_SCHEDULE_DEPARTURES } from './scheduleShapeRules.js';
 import { computeHeadwayStats } from './headwayStats.js';
@@ -45,7 +45,7 @@ export interface DirectionRollup {
      * branch minimum (Ryan, 2026-11-15). Nothing reads it yet.
      */
     trunkFilterValue: number | null;
-    /** CIV-238: the public grades the main stretch's first or last wait breaks in the period (pipeline/edgeWaits.ts); 0 = none. */
+    /** CIV-238: the public grades the main stretch's first or last wait breaks in the period (shared/edgeWaits.ts); 0 = none. */
     edgeWaitFail: number;
     /** The main stretch runs through the period (departures on both sides of its midpoint). */
     runs: boolean;
@@ -330,7 +330,7 @@ export interface RouteRollup {
     filterValue: number | null;
     /** CIV-1579 shadow: every serving direction's trunkFilterValue, the worst; null when any has none. Nothing reads it yet. */
     trunkFilterValue: number | null;
-    /** CIV-238: the public grades the main stretch's first or last wait breaks in the period (pipeline/edgeWaits.ts); 0 = none. */
+    /** CIV-238: the public grades the main stretch's first or last wait breaks in the period (shared/edgeWaits.ts); 0 = none. */
     edgeWaitFail: number;
     /** At least one direction runs through the period ("All" for that period still draws the route). */
     runs: boolean;
