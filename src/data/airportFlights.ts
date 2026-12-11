@@ -4,7 +4,9 @@ import { AIRPORTS, type AirportDay } from './airportHourly';
 /**
  * CIV-5013 (Ryan picked the BTS option, 2026-12-10): each US airport's scheduled domestic flights, from the BTS Reporting
  * Carrier On-Time Performance data for September 2026 (Transit-Atlas/Atlas-Airports, code/flights_bts.py; US government
- * data, cited as the source). Canadian airports have no flight data: the map shows them as transit only.
+ * data, cited as the source). Terms (checked 2026-12-11): the on-time data's data.gov record lists the US public-domain
+ * label (http://www.usa.gov/publicdomain/label/1.0/; catalog.data.gov/dataset/u-s-marketing-air-carriers-on-time-performance),
+ * as for US government works under 17 U.S.C. 105; DOT asks that the source be cited, which the story's source line does. Canadian airports have no flight data: the map shows them as transit only.
  */
 export interface AirportFlights {
   code: string;
