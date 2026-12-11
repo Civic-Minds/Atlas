@@ -53,6 +53,7 @@ const McpUsersPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpU
 const McpAnalyticsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpAnalyticsPage')) : () => null;
 const McpToolsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/McpToolsPage')) : () => null;
 const AnalyticsPage = import.meta.env.DEV ? React.lazy(() => import('./pages/AnalyticsPage')) : () => null;
+const InternalResearchPage = import.meta.env.DEV ? React.lazy(() => import('./pages/InternalResearchPage')) : () => null;
 const DiagnosticsPerformancePage = import.meta.env.DEV ? React.lazy(() => import('./pages/DiagnosticsPerformancePage')) : () => null;
 
 /** Night Service moved from /apps/night to /research/night; keep old links and their filters working. */
@@ -154,6 +155,7 @@ ReactDOM.createRoot(rootElement).render(
           {/* CIV-4535: the MCP's tool list, linked from the MCP page. */}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.mcpTools} element={<McpToolsPage />} />}
           {FEATURES.internal && <Route path={FEATURE_ROUTES.analytics} element={<AnalyticsPage />} />}
+          {FEATURES.internal && <Route path={FEATURE_ROUTES.internalResearch} element={<InternalResearchPage />} />}
           {FEATURES.studio && <Route path={FEATURE_ROUTES.studioCoverage} element={<StudioCoveragePage />} />}
           {/* CIV-4301: Live's product page shows where Live shows. */}
           {FEATURES.live && <Route path={FEATURE_ROUTES.liveProduct} element={<ProductPage product="live" />} />}
