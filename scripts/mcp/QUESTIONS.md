@@ -24,9 +24,9 @@ Rules every good answer follows, so they are not repeated in each row:
 
 Other AI apps (ChatGPT and the rest) run a shorter set than Claude, one app at a time (Ryan, 2026-12-05: "ChatGPT can answer some questions but not the same number as Claude"). Every app runs these same 12, so rounds compare:
 
-F7, F11, C7, C14, P8, P11, B3, B4, S3, S4, H2, H3
+F7, F11, C7, C14, P8, P11, B3, B4, S3, S5, H2, H3
 
-Two per group (frequency, comparing, places and trips, buses needed, schedule changes, history), the first two of each in the CIV-4236 set order. A round passes only with no wrong figure and at least 9 in 10 passing; there is no partial grade (CIV-4236). Ryan has not picked the 12 himself; this is the set the first ChatGPT round used.
+Two per group (frequency, comparing, places and trips, buses needed, schedule changes, history), the first two of each in the CIV-4236 set order. A round passes only with no wrong figure and at least 9 in 10 passing; there is no partial grade (CIV-4236). Ryan has not picked the 12 himself; this is the set the first ChatGPT round used. S5 replaced S4 on 2026-12-11 when S4 was retired (CIV-5052): both ask about a route cut that the change report's grading makes look real (#1674).
 
 ## Frequency and routes
 
