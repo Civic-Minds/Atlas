@@ -4,12 +4,19 @@ import type { Agency } from '../../App';
 import type { ViewportBounds } from '../useIntervalStats';
 
 const fetchAgencyGeo = vi.fn();
+const fetchAgencyGeoForDay = vi.fn();
+const fetchAgencyGeoOtherDays = vi.fn();
+/** CIV-5061: the collections a test hands back as one day's data. */
+const dayOnly = new WeakMap<object, string>();
 
 class AgencyFileNotFoundError extends Error {}
 
 vi.mock('../../lib/agencyGeo', () => ({
   AgencyFileNotFoundError,
   fetchAgencyGeo: (...args: unknown[]) => fetchAgencyGeo(...args),
+  fetchAgencyGeoForDay: (...args: unknown[]) => fetchAgencyGeoForDay(...args),
+  fetchAgencyGeoOtherDays: (...args: unknown[]) => fetchAgencyGeoOtherDays(...args),
+  agencyGeoDayOnly: (data: object) => dayOnly.get(data) ?? null,
   getCachedAgencyGeo: () => undefined,
   fetchAgencyCorridors: vi.fn(),
   getCachedAgencyCorridors: () => undefined,
@@ -254,5 +261,52 @@ describe('agencies finishing together join the map in one update', () => {
     expect(Object.keys(result.current.layers).sort()).toEqual(['a1', 'a2', 'a3']);
     // One update holding all three, not one per agency.
     expect(seen.length).toBe(1);
+  });
+});
+
+// CIV-5061: the regular map reads the viewport's agencies for its one day first, and their other days once the browser is
+// idle; a view that needs another day reads them at once, counted as loading so it never shows a short list.
+describe('one day first, the other days after (CIV-5061)', () => {
+  const oneAgency = [agency('a1')];
+  const weekdayOnly = () => { const fc = { type: 'FeatureCollection' as const, features: [] }; dayOnly.set(fc, 'Weekday'); return fc; };
+  beforeEach(() => {
+    fetchAgencyGeo.mockReset();
+    fetchAgencyGeoForDay.mockReset();
+    fetchAgencyGeoOtherDays.mockReset();
+  });
+
+  it('reads one day for the viewport, then the other days when the browser is idle', async () => {
+    const one = weekdayOnly();
+    const all = { type: 'FeatureCollection' as const, features: [] };
+    fetchAgencyGeoForDay.mockResolvedValue(one);
+    fetchAgencyGeoOtherDays.mockResolvedValue(all);
+    const { result } = renderHook(() => useAgencyData(oneAgency, viewport, { urgentViewport: true, days: ['Weekday'] }));
+    await waitFor(() => expect(result.current.layers.a1).toBeDefined());
+    expect(fetchAgencyGeoForDay).toHaveBeenCalledWith(expect.objectContaining({ slug: 'a1' }), 'Weekday');
+    expect(fetchAgencyGeo).not.toHaveBeenCalled();
+    await waitFor(() => expect(fetchAgencyGeoOtherDays).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(result.current.layers.a1).toBe(all));
+  });
+
+  it('a slow connection skips the idle read; switching day reads the other days at once, shown as loading', async () => {
+    fetchAgencyGeoForDay.mockResolvedValue(weekdayOnly());
+    let finish!: (fc: GeoJSON.FeatureCollection) => void;
+    fetchAgencyGeoOtherDays.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+    const { result, rerender } = renderHook(({ days }) => useAgencyData(oneAgency, viewport, { urgentViewport: true, dataSaver: true, days }), { initialProps: { days: ['Weekday'] as const as readonly ('Weekday' | 'Saturday')[] } });
+    await waitFor(() => expect(result.current.layers.a1).toBeDefined());
+    await new Promise(resolve => setTimeout(resolve, 50));
+    expect(fetchAgencyGeoOtherDays).not.toHaveBeenCalled();
+    rerender({ days: ['Saturday'] });
+    await waitFor(() => expect(fetchAgencyGeoOtherDays).toHaveBeenCalledTimes(1));
+    expect(result.current.isLoading).toBe(true);
+    finish({ type: 'FeatureCollection', features: [] });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+  });
+
+  it('reads whole agencies when the view needs several days', async () => {
+    fetchAgencyGeo.mockResolvedValue(emptyFc);
+    const { result } = renderHook(() => useAgencyData(oneAgency, viewport, { urgentViewport: true }));
+    await waitFor(() => expect(result.current.layers.a1).toBeDefined());
+    expect(fetchAgencyGeoForDay).not.toHaveBeenCalled();
   });
 });
