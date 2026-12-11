@@ -46,6 +46,7 @@ jobs:
       run_at: ${{ steps.refs.outputs.run_at }}
       sides: ${{ steps.refs.outputs.sides }}
       feed_base: ${{ steps.refs.outputs.feed_base }}
+      tag_base: ${{ steps.refs.outputs.tag_base }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -63,12 +64,25 @@ jobs:
           change="$(git rev-parse HEAD)"
           named=""
           feed_named=""
-          tag_object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" -q 'select(.object.type == "tag") | .object.sha' 2>/dev/null || true)"
-          if [ -n "$tag_object" ]; then
-            message="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" -q .message 2>/dev/null || true)"
-            named="$(printf '%s\n' "$message" | sed -n 's/^base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
+          # CIV-5047: a lookup that fails, or a base= line that doesn't resolve to a commit, stops the run. Both used to fall
+          # back silently to the merge-base with GitHub's main (run 48670028766: base=8c36b75de in the tag, built from
+          # 60c5d43a7, so another change's stop-card effect read as this one's). A short sha now resolves.
+          tag_type="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" -q .object.type)" \
+            || { echo "::error::Could not look up the tag $GITHUB_REF_NAME, so its base= line can't be read."; exit 1; }
+          if [ "$tag_type" = "tag" ]; then
+            tag_object="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$GITHUB_REF_NAME" -q .object.sha)"
+            message="$(gh api "repos/$GITHUB_REPOSITORY/git/tags/$tag_object" -q .message)" \
+              || { echo "::error::Could not read the message of tag $GITHUB_REF_NAME."; exit 1; }
+            resolve() {  # $1 = key (base or feed_base): the commit its line names, or nothing when there is no such line
+              local raw
+              raw="$(printf '%s\n' "$message" | sed -n "s/^$1=[[:space:]]*\([^[:space:]]*\)[[:space:]]*\$/\1/p" | head -1)"
+              [ -z "$raw" ] && return 0
+              git rev-parse --verify --quiet "$raw^{commit}" \
+                || { echo "::error::$1=$raw in the tag message is not a commit in the tagged history." >&2; return 1; }
+            }
+            named="$(resolve base)" || exit 1
             # CIV-4307: feed_base=<sha> compares feedUrls with an older config, for a switch already merged into main.
-            feed_named="$(printf '%s\n' "$message" | sed -n 's/^feed_base=\([0-9a-f]\{40\}\)[[:space:]]*$/\1/p' | head -1)"
+            feed_named="$(resolve feed_base)" || exit 1
           fi
           if [ -n "$named" ]; then
             git merge-base --is-ancestor "$named" "$change" || { echo "::error::base=$named in the tag message is not an ancestor of the tagged commit"; exit 1; }
@@ -101,6 +115,7 @@ jobs:
             echo "run_at=$run_at"
             echo "sides=$sides"
             echo "feed_base=$feed_base"
+            echo "tag_base=$named"
           } >> "$GITHUB_OUTPUT"
           {
             echo "## Dry run for \`$GITHUB_REF_NAME\`"
@@ -193,9 +208,14 @@ jobs:
       - name: Compare the change with its base
         env:
           BASE: ${{ needs.plan.outputs.base }}
+          TAG_BASE: ${{ needs.plan.outputs.tag_base }}
           CHANGE: ${{ needs.plan.outputs.change }}
         run: |
           set -euo pipefail
+          # CIV-5047: the base side must be the base the tag names; a mismatch makes every stop-card diff untrustworthy.
+          if [ -n "$TAG_BASE" ] && [ "$TAG_BASE" != "$BASE" ]; then
+            echo "::error::The tag names base $TAG_BASE but the plan built $BASE: stopping rather than comparing against the wrong base."; exit 1
+          fi
           # CIV-4901: a side whose build failed has no report; comparing against nothing went green (run 48355393024).
           for side in base change; do
             [ -n "$(ls -A "tmp/compare/$side/report" 2>/dev/null)" ] && [ -n "$(ls -A "tmp/compare/$side/agencies" 2>/dev/null)" ] \
@@ -208,6 +228,7 @@ jobs:
           echo "Target: ${target:-none named}"
           # CIV-4519: the base commit's own overlay code draws the base side's map overlays.
           git worktree add --detach tmp/base-src "$BASE"
+          [ "$(git -C tmp/base-src rev-parse HEAD)" = "$BASE" ] || { echo "::error::tmp/base-src is not at $BASE"; exit 1; }
           npx tsx scripts/audit/compare-dry-runs.ts --base=tmp/compare/base --change=tmp/compare/change --base-src=tmp/base-src \
             ${target:+--target="$target"} --out=tmp/compare/summary.md --json=tmp/compare/diffs.json
           cat tmp/compare/summary.md >> "$GITHUB_STEP_SUMMARY"
