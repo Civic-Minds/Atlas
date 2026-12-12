@@ -12,7 +12,7 @@ const cardsOf = (container: HTMLElement) => [...container.querySelectorAll<HTMLE
 
 describe('About product cards match the product pages\' cards (CIV-5207)', () => {
   it('renders the same card, with the same classes and the same row layout, as a product page', () => {
-    window.history.replaceState(null, '', '/about?productCards');
+    window.history.replaceState(null, '', '/about?productCards=full');
     const about = render(<AboutPage />).container;
     window.history.replaceState(null, '', '/');
     const product = render(<ProductPage product="live" />).container;
@@ -28,7 +28,7 @@ describe('About product cards match the product pages\' cards (CIV-5207)', () =>
     const src = readFileSync(resolve(process.cwd(), 'src/pages/AboutPage.tsx'), 'utf8');
     const section = src.slice(src.indexOf('aria-labelledby="products-heading"'), src.indexOf('aria-label={WHAT_ATLAS_SHOWS_LABEL}'));
     expect(section).toContain('<FeatureCard ');
-    expect(section).toContain('FEATURE_CARD_LIST');
+    expect(section).toContain('FEATURE_CARD_SIZES[');
     expect(section).not.toMatch(/<Card\b|pictureSize|grid-cols-|aspect-/);
   });
 });

@@ -8,6 +8,13 @@ import { SectionTitle } from './ui/PageTitle';
 import type { ResearchEntry } from '../data/research';
 import { HOVER_TRANSITION } from '../styles';
 
+/** The research tile's picture and body, also the shared feature card's Compact size (CIV-5224: Ryan, "Then these would rlly be
+ * "compact" size cards wouldnt they"; the tiles themselves are unchanged). */
+export const RESEARCH_TILE_PICTURE = 'block aspect-[1200/630] w-full object-cover';
+export const RESEARCH_TILE_BODY = 'flex flex-1 flex-col p-5';
+/** About's research row on a computer: three across. */
+export const RESEARCH_ROW_COLUMNS = 'sm:grid-cols-3 sm:gap-8';
+
 /**
  * A research tile: its share picture on top, then its kind, title, sentence and link. About's research row shows the
  * newest ones, each tilted a little (`tilt`, straightened on hover); the /research list shows every one straight
@@ -23,8 +30,8 @@ export default function ResearchTile({ entry, tilt }: { entry: ResearchEntry; ti
       className={`group flex w-full flex-col overflow-hidden${tilted ? ' transition-[rotate] [rotate:var(--tilt)] hover:rotate-0 focus-visible:rotate-0' : ` ${HOVER_TRANSITION} hover:border-[var(--accent-border)]`}`}
       style={tilted ? ({ '--tilt': `${tilt}deg` } as CSSProperties) : undefined}
     >
-      <ThemedPicture base={entry.picture} ext={entry.pictureExt ?? 'svg'} className="block aspect-[1200/630] w-full object-cover" />
-      <div className="flex flex-1 flex-col p-5">
+      <ThemedPicture base={entry.picture} ext={entry.pictureExt ?? 'svg'} className={RESEARCH_TILE_PICTURE} />
+      <div className={RESEARCH_TILE_BODY}>
         <Tag className="self-start">{entry.kind}</Tag>
         <SectionTitle level="item" className="mt-3">{entry.title}</SectionTitle>
         <p className="mt-2 text-sm leading-6 text-[var(--text-muted)]">{entry.body}</p>

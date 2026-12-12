@@ -6,7 +6,7 @@ import { FEATURES } from '../../shared/config';
 import { OPEN_LIVE_LABEL } from '../../shared/liveWording';
 import { LIVE_PATH } from '../../shared/pagePaths';
 import { PLANNERS_COPY } from '../../shared/noticeCopy';
-import FeatureCard, { FEATURE_CARD_LIST, featureCardAsset, featureCardColours } from '../components/FeatureCard';
+import FeatureCard, { FEATURE_CARD_SIZES, featureCardAsset, featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
@@ -32,7 +32,7 @@ export default function PlannersPage() {
 
       <PageHero title={PAGE_NAMES.planners} intro={PLANNERS_COPY.intro} picture={featureCardAsset('hero')} />
 
-      <div className={`${FEATURE_CARD_LIST} py-16 sm:py-20`}>
+      <div className={`${FEATURE_CARD_SIZES.full.list} py-16 sm:py-20`}>
         <FeatureCard title={cards.frequency.title} color={cFrequency} picture={featureCardAsset('card-frequency')}>
           <p>{cards.frequency.text}</p>
         </FeatureCard>

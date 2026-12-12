@@ -1,14 +1,14 @@
 import PageShell from '../components/ui/PageShell';
 import ArrowLink from '../components/ui/ArrowLink';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
-import { PAGE_NAMES } from '../../shared/pageNames';
-import { AI_ASSISTANT_COPY, LIVE_PRODUCT_COPY, mcpProductCopy, PRODUCT_SUBHEADINGS, STUDIO_PRODUCT_COPY, type FeatureCardCopy } from '../../shared/noticeCopy';
+import { AI_ASSISTANT_COPY, LIVE_PRODUCT_COPY, mcpProductCopy, STUDIO_PRODUCT_COPY, type FeatureCardCopy } from '../../shared/noticeCopy';
 import { FEATURES, FEATURE_ROUTES } from '../../shared/rules/flags';
 import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
 import { appsForStudioPage } from '../../shared/mcpTestTally';
-import FeatureCard, { FEATURE_CARD_LIST, featureCardAsset, featureCardColours, FeatureCardText } from '../components/FeatureCard';
+import { PRODUCT_CARDS } from '../content/productCards';
+import FeatureCard, { FEATURE_CARD_SIZES, featureCardAsset, featureCardColours, FeatureCardText } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
@@ -40,9 +40,9 @@ const MCP_PICTURES: ReadonlyMap<string, string> = new Map([
 ]);
 
 const PRODUCTS = {
-  live: { title: PAGE_NAMES.liveProduct, copy: (): ProductCopy => ({ ...LIVE_PRODUCT_COPY, cards: Object.values(LIVE_PRODUCT_COPY.cards) }) },
-  studio: { title: PAGE_NAMES.studioProduct, copy: (): ProductCopy => ({ ...STUDIO_PRODUCT_COPY, cards: Object.values(STUDIO_PRODUCT_COPY.cards) }) },
-  mcp: { title: PAGE_NAMES.aiAssistant, copy: mcpCopy },
+  live: { copy: (): ProductCopy => ({ ...LIVE_PRODUCT_COPY, cards: Object.values(LIVE_PRODUCT_COPY.cards) }) },
+  studio: { copy: (): ProductCopy => ({ ...STUDIO_PRODUCT_COPY, cards: Object.values(STUDIO_PRODUCT_COPY.cards) }) },
+  mcp: { copy: mcpCopy },
 } as const;
 
 /** CIV-4543 (Editorial): Studio's AI card links to the MCP's page, where that page shows (FEATURES.aiAssistant). */
@@ -50,14 +50,16 @@ const cardLink = (card: FeatureCardCopy) =>
   FEATURES.aiAssistant && card === STUDIO_PRODUCT_COPY.cards.ai ? FEATURE_ROUTES.mcpProduct : null;
 
 export default function ProductPage({ product }: { product: keyof typeof PRODUCTS }) {
-  const { title, copy: getCopy } = PRODUCTS[product];
+  const { copy: getCopy } = PRODUCTS[product];
+  // CIV-5224: the title and subheading are the product's card content, the same entry About's card reads.
+  const { title, line } = PRODUCT_CARDS[product];
   const copy = getCopy();
   const tiers = useHeadwayTiers();
   const colours = featureCardColours(tiers, [...copy.cards.map(() => false), false]);
   return (
     <PageShell variant="wide">
-      <PageHero title={title} subtitle={PRODUCT_SUBHEADINGS[product]} intro={copy.intro} />
-      <div className={`${FEATURE_CARD_LIST} py-16 sm:py-20`}>
+      <PageHero title={title} subtitle={line} intro={copy.intro} />
+      <div className={`${FEATURE_CARD_SIZES.full.list} py-16 sm:py-20`}>
         {copy.cards.map((card, i) => {
           const href = cardLink(card);
           return (
