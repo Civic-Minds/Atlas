@@ -19,7 +19,7 @@ import { PageTitle, SectionTitle, SubsectionTitle } from '../components/ui/PageT
 import { SCROLL_BELOW_HEADER } from '../styles';
 import {
   BETA_ROLLOUT_NOTICE,
-  BOOKING_REQUIRED_NOTICE,
+  ON_DEMAND_NOT_MAPPED_NOTE,
   CORRECTED_DATA_NOTICE,
   DOCS_PAGE_TITLE,
   EXPLAINERS,
@@ -174,7 +174,7 @@ const NOTICE_GROUPS: { title: string; text: string; examples: string[]; onDemand
   {
     title: 'Beta and on-demand service',
     text: 'Agencies still being tested on Atlas beta, and service booked ahead or run by request in a zone.',
-    examples: [BETA_ROLLOUT_NOTICE, BOOKING_REQUIRED_NOTICE],
+    examples: [BETA_ROLLOUT_NOTICE, ON_DEMAND_NOT_MAPPED_NOTE],
     onDemand: true,
   },
   {
