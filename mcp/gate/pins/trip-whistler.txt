@@ -51,8 +51,7 @@ ok: true
      "leaving": "1–2 AM",
      "minutes": 1
     }
-   ],
-   "outsidePeriods": "Includes 1 trip leaving outside Atlas's periods (6 AM to 6 AM the next morning), at 5:57 AM; stop and route figures read the periods only, so they count 1 fewer."
+   ]
   },
   {
    "route": "4 — Marketplace Shuttle Free Service",

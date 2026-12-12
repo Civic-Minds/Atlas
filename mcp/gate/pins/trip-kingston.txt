@@ -27,8 +27,7 @@ ok: true
      "leaving": "1–2 AM",
      "minutes": 14
     }
-   ],
-   "outsidePeriods": "Includes 2 trips leaving outside Atlas's periods (6 AM to 6 AM the next morning), at 4:39 AM and 5:41 AM; stop and route figures read the periods only, so they count 2 fewer."
+   ]
   },
   {
    "route": "1 — Montreal St - St Lawrence College",

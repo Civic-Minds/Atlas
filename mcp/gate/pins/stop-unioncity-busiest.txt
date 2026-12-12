@@ -120,6 +120,11 @@ ok: true
       "trips": 21,
       "departures": 18,
       "every": "every 14 min"
+     },
+     "Overnight (2–6 AM)": {
+      "trips": 3,
+      "departures": 3,
+      "every": "too few trips for a regular frequency"
      }
     }
    }

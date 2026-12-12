@@ -315,8 +315,8 @@ ok: true
       "every": "every 8–16 min"
      },
      "Overnight (2–6 AM)": {
-      "trips": 5,
-      "departures": 5,
+      "trips": 7,
+      "departures": 7,
       "every": "uneven: waits up to 152 min"
      }
     }
@@ -355,8 +355,8 @@ ok: true
       "every": "every 10–18 min"
      },
      "Overnight (2–6 AM)": {
-      "trips": 6,
-      "departures": 6,
+      "trips": 8,
+      "departures": 7,
       "every": "uneven: waits up to 150 min"
      }
     }

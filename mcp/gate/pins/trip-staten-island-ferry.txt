@@ -95,8 +95,7 @@ ok: true
      "leaving": "11 PM–12 AM",
      "minutes": 25
     }
-   ],
-   "outsidePeriods": "Includes 12 trips leaving outside Atlas's periods (6 AM to 6 AM the next morning), at 12 AM, 12:30 AM, 1 AM, 1:30 AM, 2 AM, 2:30 AM, 3 AM, 3:30 AM, 4 AM, 4:30 AM, 5 AM and 5:30 AM; stop and route figures read the periods only, so they count 12 fewer."
+   ]
   }
  ],
  "note": "Scheduled minutes from leaving the first stop to arriving at the second; an hour with fewer than two trips has no figure and is left out of byHour, so a missing hour can still have a trip. One direction only: trips that leave from_stop and later reach to_stop. For the other way, call trip_time again with the stops swapped.",

@@ -67,8 +67,13 @@ ok: true
       "every": "every 30 min"
      },
      "Late (11 PM–2 AM)": {
-      "trips": 2,
-      "departures": 2,
+      "trips": 6,
+      "departures": 6,
+      "every": "every 30 min"
+     },
+     "Overnight (2–6 AM)": {
+      "trips": 8,
+      "departures": 8,
       "every": "every 30 min"
      }
     }

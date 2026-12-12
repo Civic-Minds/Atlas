@@ -468,6 +468,11 @@ ok: true
       "trips": 3,
       "departures": 3,
       "every": "every 25 min"
+     },
+     "Overnight (2–6 AM)": {
+      "trips": 1,
+      "departures": 1,
+      "every": "too few trips for a regular frequency"
      }
     }
    },
@@ -505,8 +510,8 @@ ok: true
       "every": "every 30 min"
      },
      "Overnight (2–6 AM)": {
-      "trips": 1,
-      "departures": 1,
+      "trips": 4,
+      "departures": 4,
       "every": "every 67–138 min"
      }
     }
@@ -538,6 +543,11 @@ ok: true
       "every": "every 18–30 min"
      },
      "Late (11 PM–2 AM)": {
+      "trips": 1,
+      "departures": 1,
+      "every": "too few trips for a regular frequency"
+     },
+     "Overnight (2–6 AM)": {
       "trips": 1,
       "departures": 1,
       "every": "too few trips for a regular frequency"
@@ -575,6 +585,11 @@ ok: true
       "trips": 3,
       "departures": 3,
       "every": "every 13–22 min"
+     },
+     "Overnight (2–6 AM)": {
+      "trips": 1,
+      "departures": 1,
+      "every": "too few trips for a regular frequency"
      }
     }
    },
