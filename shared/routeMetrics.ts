@@ -118,7 +118,7 @@ export const MIN_SAME_TYPE_DAYS = LIVE_MIN_SAME_TYPE_DAYS;
  *   caller drops empty lines: a day written with empty lines and one written without must give the same count).
  * - `typeOf` names a day's type: the timetable it ran under (weekday, Saturday, Sunday; a statutory holiday that runs
  *   Sunday service is a Sunday). The typical day for a date is the median of the OTHER days of its type, so a Sunday
- *   is held to Sundays, not weekdays. With fewer than MIN_SAME_TYPE_DAYS other days of its type, the median of all
+ *   is held to Sundays, not weekdays. With fewer than MIN_SAME_TYPE_DAYS other days of its type (none), the median of all
  *   other days is used. A lone day is its own typical day. Without `typeOf` every day has one type.
  */
 export function dayHealth(snapshotsByDate: ReadonlyMap<string, number>, typeOf: (date: string) => string = () => 'all'): DayHealth[] {
