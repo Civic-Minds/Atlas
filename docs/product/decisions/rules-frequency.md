@@ -6,6 +6,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - What: History's current-schedule saves store each route's grade per part of the day by the map's own reader (routeGradeByPeriod, shared/routeGradeByPeriod.ts, over routeFilterReading), never one direction's own wait or a copy of the rule; older saves are re-read the same way.
   - Why: Brampton 1 weekday evening read 20 in History and 37 on the map for the same schedule; "Do we need to refactor", picked 1.
   - Source: [decision log](2026-12.md) (2026-12-09, CIV-4851, #1515)
+- **Rows, pieces and stop lists share one evenness test**
+  - What: a route-card row's own trips, a piece's trips and a stop's combined trips count as evenly spaced only when the longest gap is within 1.75 × the mean gap (or 5 min over it) and within 1.6 × the value (or 5 min over it), from the one shared function (pooledListIsEven). A row is tested against its own headway, a piece against its own spacing.
+  - Why: rows and pieces tested only the mean clause, so a gap of 1.6-1.75x the spacing was even on a card and not at a stop (LA Metro 108 to Culver City TC, weekday PM peak: every 12 with a 21-min gap).
+  - Source: [decision log](2026-12.md) (2026-12-11, CIV-4883, CIV-4884: Ryan "1")
 - **The evenness test compares unrounded numbers**
   - What: before a stop or stretch gets an "every N min" number from combined trips, the check that its buses come evenly (no gap over 1.75 × the mean gap or 5 min over it, and none over 1.6 × the value) uses the unrounded mean and the unrounded value. Only the number shown is rounded.
   - Why: rounding first let uneven stops pass (LA Metro 108 westbound midday read "every 10 min, with one 21 min gap" instead of "every 20 min").
