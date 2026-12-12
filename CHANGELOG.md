@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio no longer says "no service" overnight when a route's first trip leaves before 6 AM**: Kingston 2's 4:42 AM trip, in the published timetable, read as no Overnight service; the answer now gives that trip and says Atlas has no frequency for it ([#1605](https://github.com/Transit-Atlas/Atlas-Internal/issues/1605)).
 - **Live's agency weeks are 7 days again, and every route reads the same week**: TTC's this week and last week each showed 8 days sharing Dec 4, because two routes with early cars out on a day the recordings hadn't reached yet started their weeks a day later
 - **A route card calls a line's buses evenly spaced only by the same test a stop uses**: a line every 12 min with one 21-minute gap counted as even on the card but not at its stops; about 2% of card rows now read uneven where one gap is 1.6 to 1.75 times the usual wait
 - **Route cards leave off a row in a part of the day when its buses don't run then**: Yakima 2's "to City Hall", a short trip that runs only from 6:00 to 6:45 AM, showed an empty figure at midday and in the PM peak
