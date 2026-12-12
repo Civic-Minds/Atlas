@@ -5,6 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { sharePercent } from './rankCounts';
+import { runTool, toolCallResult } from './rpc';
 import { meetingFromRoutes } from './atlasData/routes';
 import type { RouteSummary } from '../shared/mcpStore';
 
@@ -17,9 +18,12 @@ describe('a share never passes 100% (#1538)', () => {
     expect(m.routesRunningInPeriod).toBe(1);
     expect(m.meeting.map(f => f.route)).toEqual(['a']);
   });
-  it('sharePercent throws past 100%', () => {
+  it('sharePercent throws past 100%, as the tool\'s normal error', async () => {
     expect(sharePercent(176, 176)).toBe(100);
     expect(sharePercent(0, 0)).toBeNull();
-    expect(() => sharePercent(177, 176)).toThrow(/CIV-5196/);
+    expect(() => sharePercent(177, 176)).toThrow(/^Atlas couldn't answer: its counts disagree/);
+    const out = await runTool(() => sharePercent(177, 176), {});
+    expect(out.ok).toBe(false);
+    expect(toolCallResult(out)).toMatchObject({ isError: true });
   });
 });

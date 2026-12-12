@@ -62,6 +62,7 @@ export function countRankEntries(pool: readonly RankEntry[], waits: Record<strin
 /** A share of the routes running in the part of the day, as a whole percent, or null when none run. */
 /** CIV-5196 (#1538): n is counted among the base, so a share over 100% is a counting bug; it throws rather than print "101%". */
 export const sharePercent = (n: number, base: number): number | null => {
-  if (n > base) throw new Error(`Share of ${n} routes out of ${base} running: the routes meeting the bar must be counted among those running (CIV-5196).`);
+  // Thrown, it is the tool's normal error (runTool: isError, logged in the hosted call log with ok 0), never a wrong figure.
+  if (n > base) throw new Error(`Atlas couldn't answer: its counts disagree (${n} routes meeting the bar but ${base} running), a bug Atlas logs and checks. Give no share or count from this call.`);
   return base > 0 ? Math.round((n / base) * 100) : null;
 };
