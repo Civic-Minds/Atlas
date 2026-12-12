@@ -4,7 +4,7 @@
  */
 import { timeRange } from '../shared/timeText';
 import * as data from './atlasData';
-import { agencyNow, isNow, type NowInfo } from './nowClock';
+import { agencyNow, isNow, todayIso, type NowInfo } from './nowClock';
 import type { PeriodKey } from '../shared/config';
 import { DAY_TYPES, type DayType } from '../shared/rules/days';
 import { PUBLIC_TIER_MAXES } from '../shared/rules/frequency';
@@ -41,7 +41,7 @@ export function mapLink(view: { route?: { agency: string; routeId: string }; age
 // The early-morning window rule lives with the hour-by-hour view that also reads it (#1868).
 export { startsInWindow, windowHas } from './atlasData';
 /** The schedule's end date, or for a feed that gives none Ryan's "no end date" words (CIV-3115), never the placeholder cap. */
-export const validThrough = (a: { lastFeedExpiry?: string | null; noFeedEnd?: boolean; timetableChangedAt?: string | null }, today = new Date().toISOString().slice(0, 10)) =>
+export const validThrough = (a: { lastFeedExpiry?: string | null; noFeedEnd?: boolean; timetableChangedAt?: string | null }, today = todayIso()) =>
   a.noFeedEnd ? noEndDateValidThrough(a, today) : isoDate(a.lastFeedExpiry);
 
 /**
@@ -49,7 +49,7 @@ export const validThrough = (a: { lastFeedExpiry?: string | null; noFeedEnd?: bo
  * warning beside it, and one whose schedule has already ended says so (#1955), so the figures aren't read as lasting. Every tool's answer passes through here on both servers.
  */
 /** CIV-4443 (Ryan picked 1): whether a schedule end date (YYYY-MM-DD) is over ENDED_SCHEDULE_HIDE_DAYS days ended on `today`: the same test as the map and the cards (shared/feedAvailability). */
-export const endedLongIso = (end: unknown, today = new Date().toISOString().slice(0, 10)): boolean =>
+export const endedLongIso = (end: unknown, today = todayIso()): boolean =>
   typeof end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(end) && endedScheduleHidden(end.replace(/-/g, ''), today.replace(/-/g, ''));
 /** What an answer says in place of figures for an agency whose schedule has been over ENDED_SCHEDULE_HIDE_DAYS days ended. */
 export const figuresHiddenNote = (end: string): string =>
@@ -61,7 +61,7 @@ function withoutFigures(answer: object, end: string): object {
   return { ...kept, scheduleEnded: figuresHiddenNote(end), figuresHidden: true };
 }
 
-export function scheduleEndsSoon(result: unknown, today = new Date().toISOString().slice(0, 10)): unknown {
+export function scheduleEndsSoon(result: unknown, today = todayIso()): unknown {
   const rows = (result as { agencies?: unknown } | null)?.agencies;
   if (Array.isArray(rows) && rows.some(r => endedLongIso((r as { scheduleValidThrough?: unknown })?.scheduleValidThrough, today))) {
     return { ...(result as object), agencies: rows.map(r => { const e = (r as { scheduleValidThrough?: unknown })?.scheduleValidThrough; return endedLongIso(e, today) ? withoutFigures(r as object, e as string) : r; }) };

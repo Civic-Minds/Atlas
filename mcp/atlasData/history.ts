@@ -1,4 +1,5 @@
 import type { McpAgency } from '../../shared/mcpStore';
+import { todayIso as clockToday } from '../nowClock';
 import { PERIOD_KEYS, PERIOD_LABELS, type PeriodKey } from '../../shared/config';
 import { type DayType } from '../../shared/rules/days';
 import { compareRouteNumber } from '../../shared/sortCompare';
@@ -202,7 +203,7 @@ export async function routeHistory(agency: CatalogAgency, routeQuery: string, da
     }
     return { label: sn.label, date: ref && /^\d{8}$/.test(ref) ? `${ref.slice(0, 4)}-${ref.slice(4, 6)}-${ref.slice(6, 8)}` : null, year: sn.year, month: m ? Number(m.slice(5, 7)) : null, today: false, v1: !(sn as unknown as { v2?: unknown }).v2, cells };
   });
-  const todayIso = new Date().toISOString().slice(0, 10);
+  const todayIso = clockToday();
   if (current) dated.push({ label: "Today's schedule", date: todayIso, year: Number(todayIso.slice(0, 4)), month: Number(todayIso.slice(5, 7)), today: true, v1: false, cells: todayFigures });
   // The parts of the day History holds for this route in any schedule: a schedule lacking one of them is partial.
   const held = PERIOD_KEYS.filter(k => dated.some(d => d.cells[k] && !d.cells[k]!.none));

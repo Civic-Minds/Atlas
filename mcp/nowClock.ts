@@ -25,6 +25,12 @@ export interface NowInfo {
 const env = () => (globalThis as { process?: { env?: Record<string, string | undefined> } }).process?.env ?? {};
 /** The clock in milliseconds: ATLAS_MCP_NOW_AT (unix seconds) when set, else the real time. */
 export const nowMs = () => (env().ATLAS_MCP_NOW_AT ? Number(env().ATLAS_MCP_NOW_AT) * 1000 : Date.now());
+/**
+ * Atlas-Internal#1603: today's date (YYYY-MM-DD, UTC) for schedule end-date wording ("ends tomorrow", the 7-day warning,
+ * ended schedules): ATLAS_MCP_TODAY when set (the MCP gate sets its snapshot's rolledAt, so pins don't drift by day),
+ * else the clock above.
+ */
+export const todayIso = () => env().ATLAS_MCP_TODAY || new Date(nowMs()).toISOString().slice(0, 10);
 
 /** True when a period or time argument asks for "now". */
 export const isNow = (v: unknown) => typeof v === 'string' && /^\s*(now|right now|currently)\s*$/i.test(v);

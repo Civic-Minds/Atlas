@@ -127,6 +127,8 @@ function installFetch(recording: boolean): () => void {
 
 async function runCalls(split: string, recording: boolean): Promise<GatePin[]> {
   process.env.ATLAS_MCP_NOW_AT = String(snapshot.nowAt);
+  // Atlas-Internal#1603: end-date wording reads the day the snapshot was rolled, not the real date, so pins don't drift.
+  process.env.ATLAS_MCP_TODAY = snapshot.rolledAt;
   process.env.ATLAS_MCP_LIVE_BASE = LIVE_BASE;
   // The Live recordings are never read, here or in CI: Live's files (route_speed, network_slow_spots, the segments
   // route_now reads) come from an empty folder instead of the private bucket, whose read-only keys this Mac has and CI
