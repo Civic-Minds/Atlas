@@ -17,7 +17,7 @@ const OLD_NAME = /Atlas Studio MCP/;
 /** "MCP" with no "Atlas " before it: the bare word, where the product is meant. */
 const BARE = /(?<!Atlas )\bMCP\b/;
 const ROOT = resolve(__dirname, '../../..');
-const DIRS = ['src', 'shared', 'scripts/mcp', 'workers', 'api'];
+const DIRS = ['src', 'shared', 'mcp', 'workers', 'api'];
 const LEGAL = ['docs/legal/TERMS.md', 'docs/legal/PRIVACY.md'];
 const SKIP_DIRS = new Set(['__tests__', 'node_modules', 'data']);
 
