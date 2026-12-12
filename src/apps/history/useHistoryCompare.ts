@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useHistoryMapOverlay } from '../../context/HistoryMapOverlay';
 import { HISTORY_COMPARE_TRIAL } from '../../../shared/historyCompareTrial';
 import { yearReadOlderWay } from '../../../shared/historyV2Reader';
-import type { HistoryView } from '../../utils/historyYearMap';
+import type { HistoryView } from '../../../shared/historyYearMap';
 import type { AgencyHistory } from './types';
 import type { useOpenAgency } from './useOpenAgency';
 import { useHistoryMapOverlaySync } from './useHistoryMapOverlaySync';
