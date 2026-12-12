@@ -28,6 +28,18 @@ describe('split trips joined back into one run (CIV-4682)', () => {
     expect(r.gtfs.shapes.find(s => s.id === 's1+s2')!.points).toHaveLength(3);
   });
 
+  it('names the joined run by where it ends, its last half\'s headsign (CIV-5205, Niagara 115)', () => {
+    const data = feed([
+      { id: 'm1', route: '115', stops: [['HUB', '07:15:00'], ['VQ', '07:26:00']] },
+      { id: 'm2', route: '115', stops: [['VQ', '07:26:00'], ['TERM', '07:28:00']] },
+    ]);
+    data.trips[0].trip_headsign = 'Morrison/Dorchester - Bus Terminal';
+    data.trips[1].trip_headsign = 'Bus Terminal';
+    const r = joinSplitTrips(data, new Set(['115']));
+    expect(r.joined).toBe(1);
+    expect(r.gtfs.trips.map(t => [t.trip_id, t.trip_headsign])).toEqual([['m1', 'Bus Terminal']]);
+  });
+
   it('leaves apart a turnaround, a wait over 5 minutes, another block, a loop lap and a route not listed', () => {
     const half = (id: string, extra: Partial<T> = {}): T => ({ id, stops: [['A', '08:00:00'], ['B', '08:10:00']], ...extra });
     const cases: T[][] = [
