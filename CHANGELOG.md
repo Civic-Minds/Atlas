@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **The map's key is now one pill, as tall as About Atlas and the other pills beside it**: only its colour bar matched before, so the white card around it stood taller; any extra key line sits in a small card above.
 - **Atlas Studio's late-stop list covers every part of the day again when one part is asked about**: it listed only that part's stops, so assistants called stops late "in the evening only" that are late at midday too.
 - **Atlas Studio's right-now answers no longer call a stop a long wait when vehicles have gone past it**: Hamilton's B-Line read a 24-minute wait at Queenston at Nash though a bus had since passed stops beyond it; stops vehicles went around (a diversion or lost readings) are now listed apart ([#1573](https://github.com/Transit-Atlas/Atlas-Internal/issues/1573))
 - **Live's agency weeks are 7 days again, and every route reads the same week**: TTC's this week and last week each showed 8 days sharing Dec 4, because two routes with early cars out on a day the recordings hadn't reached yet started their weeks a day later
