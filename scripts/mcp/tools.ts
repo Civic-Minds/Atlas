@@ -30,7 +30,7 @@ import { onDemandOnlyAgencies } from './onDemandTools';
 import * as trips from './tripData';
 import { agencyCount, agencyGroupName, groupAgencies, groupHome } from '../../shared/agencyGroups';
 import { needAgency, needPeriod, mapLink, validThrough, SOURCE, windowNote, window, nowAt, nowBlock, periodOrNow, windowOrNow, type Args, FIGURE_LABELS, gradeFigure, scheduleEndsSoon, endedLongIso, stopIdNameNote } from './toolHelpers';
-import { isNow } from './nowClock';
+import { isNow, todayIso } from './nowClock';
 import { sameRegion } from './places';
 import { redistributionExclusion } from '../../shared/rules/redistribution';
 import { totalDepartures } from '../../shared/combinedService';
@@ -773,7 +773,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       routesAdded: paired.filter(c => !c.before).map(c => c.route), routesRemoved: paired.filter(c => !c.after).map(c => c.route),
       frequencyChanges: changes.slice(from, from + size).map(c => ({ route: c.route, name: c.name, period: `${c.period} (${c.hours})`, ...(c.cardWords ? { before: c.cardWords.before, after: c.cardWords.after, mapGrade: `${scheduleSideText(mapGradeOf(c.before), c.beforeRuns)} → ${scheduleSideText(mapGradeOf(c.after), c.afterRuns)}` } : { before: scheduleSideText(mapGradeOf(c.before), c.beforeRuns), after: scheduleSideText(mapGradeOf(c.after), c.afterRuns) }), better: c.better, ...(c.before != null || c.after != null ? { waitMinutes: `${c.before ?? '–'} → ${c.after ?? '–'}` } : {}), ...(c.tripsBefore != null && c.tripsAfter != null ? { tripsPerDay: `${c.tripsBefore} → ${c.tripsAfter}` } : {}), ...(c.publicChange ? {} : { sameOnTheMap: true }) })),
       frequencyChangeCount: changes.length, shown: `${from + 1}–${Math.min(from + size, changes.length)}`,
-      ...staleComparisonNote(file.after.date, Date.now()),
+      ...staleComparisonNote(file.after.date, Date.parse(todayIso())),
       howToRead: MCP_ANSWER_NOTES.changesHowToRead,
       ...(changes.slice(from, from + size).some(c => c.cardWords) ? { partPeriodNote: MCP_ANSWER_NOTES.changesPartPeriod } : {}),
       ...(from + size < changes.length ? { more: `Call again with offset ${from + size} for the next ${Math.min(size, changes.length - from - size)}.` } : {}),
