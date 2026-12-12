@@ -3,7 +3,7 @@
  * line's two ends. The stops index (<slug>-stops.json) holds only stops some line lists in stopOrder, and a line too thin
  * to have stop headways (a "span" line) lists none, so on its own it can cover one corridor of a network (Ontario
  * Northland: 8 of 223 stops). The route file's stop points carry every stop; the line ends cover a file without them. One definition for the release gate's wrong-place check
- * (pipeline/releaseDiff.ts) and Atlas Studio's `list_agencies near` (scripts/mcp/atlasData.ts).
+ * (pipeline/releaseDiff.ts) and Atlas Studio's `list_agencies near` (mcp/atlasData.ts).
  */
 import { metresBetween } from './geoDistance.js';
 

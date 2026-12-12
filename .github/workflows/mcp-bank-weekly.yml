@@ -59,7 +59,7 @@ jobs:
         env:
           QUESTIONS: ${{ inputs.questions || '38' }}
           MODEL: ${{ inputs.model || 'sonnet' }}
-        run: python3 scripts/mcp/weekly-bank.py run --out "$RUNNER_TEMP/bank" --n "$QUESTIONS" --model "$MODEL"
+        run: python3 mcp/weekly-bank.py run --out "$RUNNER_TEMP/bank" --n "$QUESTIONS" --model "$MODEL"
       - name: Keep the full log
         if: ${{ !cancelled() && steps.key.outputs.ok == 'true' }}
         uses: actions/upload-artifact@v4
@@ -85,7 +85,7 @@ jobs:
           num=$(find_issue "$track" all)
           [ -n "$num" ] || num=$(gh issue create --title "$track" --body "Each week's question-bank score (CIV-3199), one comment per run, from .github/workflows/mcp-bank-weekly.yml. Leave open." | grep -o '[0-9]*$')
           gh issue view "$num" --json comments --jq '[.comments[].body | capture("<!-- bank-summary (?<j>.*) -->").j | fromjson]' > "$RUNNER_TEMP/history.json"
-          python3 scripts/mcp/weekly-bank.py trend --summary "$RUNNER_TEMP/bank/summary.json" --history "$RUNNER_TEMP/history.json" > "$RUNNER_TEMP/trend.json"
+          python3 mcp/weekly-bank.py trend --summary "$RUNNER_TEMP/bank/summary.json" --history "$RUNNER_TEMP/history.json" > "$RUNNER_TEMP/trend.json"
           md=$(jq -r .markdown "$RUNNER_TEMP/trend.json")
           summary=$(jq -c '{week, date, score, passed, graded, asked, coreFails, server, model}' "$RUNNER_TEMP/bank/summary.json")
           gh issue comment "$num" --body "$(printf '%s\n\nRun: %s\n\n<!-- bank-summary %s -->' "$md" "$RUN_URL" "$summary")"

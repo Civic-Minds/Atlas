@@ -12,11 +12,11 @@ the same feeds).
 
 - One `package.json` (no workspaces). tsconfigs: root (`src`, `shared`), `tsconfig.api.json`, `tsconfig.pipeline.json`,
   `tsconfig.workers.json`, and one each in `workers/atlas-mcp` and `workers/atlas-live-read` that reach into
-  `../../scripts/mcp` and `../../shared`. No `paths`, no aliases, one `vitest.config.ts` for everything.
+  `../../mcp` and `../../shared`. No `paths`, no aliases, one `vitest.config.ts` for everything.
 - `shared/` is imported by every part (src 644 files, pipeline 254, scripts 173, MCP 66, local-api 31, workers 19,
   api 5). Only its tests reach out, apart from one JSON import of `config/parent-agencies.json`.
-- Imports the wrong way: the MCP (`scripts/mcp`) reads `src` in about 12 live files (URL state, the docs page, a
-  `src/data` JSON), `pipeline` and `local-api` in 6. `src` reads `scripts/mcp` in 5 files (`nowClock`, `toolDefs`).
+- Imports the wrong way: the MCP (`mcp`) reads `src` in about 12 live files (URL state, the docs page, a
+  `src/data` JSON), `pipeline` and `local-api` in 6. `src` reads `mcp` in 5 files (`nowClock`, `toolDefs`).
   `pipeline` reads `scripts` (publishFlags) in 3. `api/share-image.ts` reads `src/lib/dataRelease`. The
   `atlas-live-read` Worker imports 9 `local-api` modules; the `atlas-mcp` Worker imports `scripts/agents/lib/linear`.
 - Paths read from the working directory (`public/data`, `config/agencies`, `tmp/`): about 210 live files, 165 tests.
@@ -47,7 +47,7 @@ Each step is one sub-item under CIV-4695. Steps 1 and 2 come first; 3 to 6 can r
    root so `public/data`, `config/agencies` and `tmp/` resolve as they do now. The GitHub workflows' commands change
    path; nothing else does. Proof: a zero-diff dry run (rebuild of main's feeds: every route file, the tiles and the
    index identical) and the full pipeline test project.
-6. **The MCP and the Workers in their own folders** (`packages/mcp` from `scripts/mcp`; each `workers/*` with its own
+6. **The MCP and the Workers in their own folders** (`packages/mcp` from `mcp`; each `workers/*` with its own
    `package.json` and tsconfig importing `@atlas/shared` and `@atlas/mcp`, never `../../scripts`). Proof: the golden
    MCP run unchanged on the local server and on a dev deploy of the Worker, and the Live read endpoint's answer for
    TTC unchanged.

@@ -71,7 +71,7 @@ write that needs a go) until #1710, Hamilton 01's late-night line and Kingston's
 
 One exception, for the hosted Atlas Studio MCP only (CIV-1860, Ryan approved 2026-11-18): the `mcp-live` job in
 `live-report-refresh.yml` analyses every recorded agency, Studio agencies included, and writes the MCP's small figure files
-(`scripts/mcp/releaseLivePrivate.ts`) to the private bucket `atlas-mcp-live`, which only the hosted MCP Worker binds. Its log
+(`mcp/releaseLivePrivate.ts`) to the private bucket `atlas-mcp-live`, which only the hosted MCP Worker binds. Its log
 shows counts only (no agency, route or figure) and it uploads no artifact or cache. A route gets figures once its latest week
 has the good days `liveFiguresReady` (shared/liveCoverage.ts) needs; until then the MCP states the agency's limits (days
 recorded, routes covered). Nothing else about Studio agencies changes: no report pages or files go public.

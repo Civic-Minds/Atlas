@@ -340,7 +340,7 @@ jobs:
       - name: Build and upload the Atlas Studio MCP files
         if: env.MODE == 'write'
         continue-on-error: true
-        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
+        run: nice -n 10 npx tsx mcp/releaseMcpFiles.ts || { echo "::warning::The Atlas Studio MCP files were not uploaded; the hosted MCP stays on the previous release."; exit 1; }
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

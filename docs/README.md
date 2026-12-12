@@ -55,8 +55,8 @@ Read first: [Decisions](product/DECISIONS.md), then [Reprocessing shared route d
 | [Updating the map](data/MAP_UPDATES.md) | Open when you refresh many agencies at once or publish the result (`refresh-release`). |
 | [Staging R2](operations/STAGING.md) | Open when you rehearse a publish before touching the live bucket. |
 | [Catalog scan](../scripts/catalog-scan/README.md) | Open when you compare the catalog before and after a change. |
-| [Atlas Studio MCP server](../scripts/mcp/README.md) | Open when you set up or extend the private local server that answers planner questions from Atlas data. |
-| [Atlas Studio MCP test log](../scripts/mcp/TEST-LOG.md) | Open when you rerun the standing planner questions after an MCP change, or bump the server's version; past rounds are written up in Atlas-Internal. |
+| [Atlas Studio MCP server](../mcp/README.md) | Open when you set up or extend the private local server that answers planner questions from Atlas data. |
+| [Atlas Studio MCP test log](../mcp/TEST-LOG.md) | Open when you rerun the standing planner questions after an MCP change, or bump the server's version; past rounds are written up in Atlas-Internal. |
 | [Performance benchmark](engineering/PERFORMANCE_BENCHMARK.md) | Open when a change might slow the site and you need a repeatable load test. |
 | [Workspaces plan](engineering/WORKSPACES_PLAN.md) | Open before you move code between the site, pipeline, MCP, Workers and shared, or work a CIV-4695 step. |
 

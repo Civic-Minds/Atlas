@@ -11,7 +11,7 @@ import { loadErrorReports } from './lib/errorReports';
 import { runAfterLoad } from './lib/afterLoad';
 import { startAnalytics } from './lib/startAnalytics';
 import { ColorVisionProvider } from './context/ColorVisionContext';
-import { RETIRED_APP_PATHS } from './utils/appGate';
+import { RETIRED_APP_PATHS } from '../shared/appGate';
 import RouteTracker from './components/RouteTracker';
 import RouteSeo from './components/RouteSeo';
 import ScrollToTop from './components/ScrollToTop';

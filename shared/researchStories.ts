@@ -91,7 +91,7 @@ export const FREQUENT_SERVICE_STORY: ResearchStoryText = {
 
 /**
  * CIV-4529: the Frequent service story's coverage section, word for word as it shipped (CIV-1179 prose; CIV-1577 city chart,
- * Ryan's word-for-word OK 2026-12-07). The walk and the two waits come from the coverage file (src/data/frequent-coverage-
+ * Ryan's word-for-word OK 2026-12-07). The walk and the two waits come from the coverage file (shared/data/frequent-coverage-
  * metros.json source), the city rule's counts from src/data/frequentCoverageMetrosRule.ts, the figures from the runs.
  */
 export const frequentCoverageText = ({ walk, fifteen, thirty, largest, minPopulation }: { walk: number; fifteen: number; thirty: number; largest: number; minPopulation: number }) => ({

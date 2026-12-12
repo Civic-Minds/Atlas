@@ -131,7 +131,7 @@ jobs:
       - name: Type Check the MCP Worker
         if: ${{ !inputs.check_only }}
         run: npm run typecheck:mcp-worker
-      # CIV-3199 (Ryan, 2026-12-10, picked 1: "Think long-term"): the fixed-answer gate. Every pinned MCP call (scripts/mcp/gate/)
+      # CIV-3199 (Ryan, 2026-12-10, picked 1: "Think long-term"): the fixed-answer gate. Every pinned MCP call (mcp/gate/)
       # runs against its frozen snapshot with this commit's code; any changed answer stops the run here, so neither the database
       # migrations nor the MCP Worker deploy below start, and the mcp-files job (it needs this one) is skipped. No AI, no secrets.
       - name: Check the MCP's pinned answers
@@ -327,7 +327,7 @@ jobs:
         id: mcpfiles
         continue-on-error: true
         timeout-minutes: 80
-        run: nice -n 10 npx tsx scripts/mcp/releaseMcpFiles.ts --live-release
+        run: nice -n 10 npx tsx mcp/releaseMcpFiles.ts --live-release
         env:
           R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
           R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}

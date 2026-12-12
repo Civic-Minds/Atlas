@@ -34,7 +34,7 @@ import {
   RESEARCH_OVERLAY_LAYERS,
 } from './routeStyle';
 
-import { historyTileKeyExpression, historyYearColorExpression, onTodaysLines } from '../../../utils/historyYearMap';
+import { historyTileKeyExpression, historyYearColorExpression, onTodaysLines } from '../../../../shared/historyYearMap';
 
 /** The routes serving the selected stop, which the map keeps lit (MapCanvas passes it through). */
 export interface RoutesForStop {

@@ -64,7 +64,7 @@ It is read only: no code changed. **Places and copies were brought up to date wi
 
 `shared/stopRoutes.ts:260` `buildStopRoutes`, `:128` `stopRowHeadway`: `rowTrips` (stretch off, :320), `rowOwnTreatment` (:626), stop values from `stopPeriodHeadways` (`pipeline/stopDataPublish.ts:120`), and the larger of the row's and the stop's value. `shared/branchReadings.ts:95` `stopBranchReading` for pieces.
 
-### 7. MCP (`scripts/mcp/`; the hosted Worker imports these with no logic of its own)
+### 7. MCP (`mcp/`; the hosted Worker imports these with no logic of its own)
 
 | Place | What it works out | Uses |
 |---|---|---|

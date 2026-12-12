@@ -1,16 +1,16 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { INSTRUCTIONS, TOOLS } from '../mcp/toolDefs';
+import { INSTRUCTIONS, TOOLS } from '../../mcp/toolDefs';
 import { MCP_DOCS } from '../../shared/mcpDocsCopy';
 // CIV-4584: the MCP modules are imported once at the top, while vitest collects the file, which no test timeout covers.
 // Imported inside a test, their first load took 5-30 s on a loaded Mac and timed the test out; the clock is fixed by
 // ATLAS_MCP_NOW_AT, read on each call, so nothing here depends on load or the time of day.
-import * as data from '../mcp/atlasData';
+import * as data from '../../mcp/atlasData';
 import { memoryStore } from '../../shared/mcpMemoryStore';
-import * as live from '../mcp/liveNowData';
-import { liveNowHandlers } from '../mcp/liveNowTools';
-import { useLiveStopFetch } from '../mcp/liveStopData';
+import * as live from '../../mcp/liveNowData';
+import { liveNowHandlers } from '../../mcp/liveNowTools';
+import { useLiveStopFetch } from '../../mcp/liveStopData';
 
 // CIV-3242 (Ryan, 2026-11-28, picked 1): the MCP says where vehicles are, as the Live map shows them; the old
 // "doesn't say where a single vehicle is" wording is gone everywhere the assistant or the docs page reads it.
