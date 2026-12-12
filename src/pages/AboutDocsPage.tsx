@@ -2,11 +2,10 @@ import { lazy, Suspense, useEffect, type ReactNode } from 'react';
 import { GlossaryTerms, sortGlossary, type GlossaryEntry } from '../components/GlossaryTerms';
 import { FEATURES, PERIOD_LABELS, PUBLIC_TIER_MAXES, TIME_PERIODS } from '../../shared/config';
 import { headwayAmount, headwayEvery, headwayEveryRange } from '../../shared/headwayText';
-import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MIN_CARD_ROW_DEPARTURES, nearMissGrace, RANGE_MAX_RATIO, STEADY_STREAM_MAX_MINUTES, TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../../shared/rules/frequency';
+import { EDGE_GAP_ALLOWANCE_MINUTES, GRACE_FLOOR_MIN_GAPS, GRACE_MINUTES, GRACE_PERCENT, MIN_CARD_ROW_DEPARTURES, nearMissGrace, RANGE_MAX_RATIO, TIER_MAXES, VIOLATION_PERCENT, VIOLATION_PERCENT_BY_TIER } from '../../shared/rules/frequency';
 import { countText, percentText } from '../../shared/numberText';
 import { MIN_HISTORY_DISTINCT_YEARS } from '../../shared/historyEligibility';
 import { NIGHT_GRADES, OVERNIGHT_NIGHT_GRADE, NIGHT_HOURS_LABEL } from '../../shared/nightService';
-import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService';
 import { metresText } from '../../shared/unitText';
 import { hourRange } from '../../shared/timeText';
 import { joinList, plural } from '../../shared/overflowText';
@@ -343,7 +342,7 @@ export default function AboutDocsPage() {
               <p>A short turn that runs fewer than one in five of a direction’s trips, along a longer pattern, doesn’t shape or rate the route.</p>
             </Subsection>
             <Subsection title="Stops and Combined Service">
-              <p>A stop’s figure for a period counts every trip of a route direction that serves it, including other branches’ trips that run through it. Branches are combined only along a run they share of {PIECE_SIZE}, so a hub stop or a short overlap never combines them. Two trips {headwayAmount(BUNCHED_DEPARTURE_MINUTES)} or less apart count as one chance to board, unless trips already come {headwayEvery(STEADY_STREAM_MAX_MINUTES)} or more often.</p>
+              <p>A stop’s figure for a period counts every trip of a route direction that serves it, including other branches’ trips that run through it. Branches are combined only along a run they share of {PIECE_SIZE}, so a hub stop or a short overlap never combines them. Trips leaving in the same minute count as one chance to board; every other trip counts.</p>
               <p>When the combined trips are uneven, the stop shows a range or its own pattern’s figure instead of a flattering one. A stop card row shows the slower of the stop’s figure and the route card row’s, and its {PERIOD_LABELS.overnight} figure is the route card’s. Atlas never adds different routes together on the map.</p>
             </Subsection>
             <Subsection title="Route Card Rows">
