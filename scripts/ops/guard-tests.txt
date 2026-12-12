@@ -64,6 +64,7 @@ pipeline/__tests__/trainOnlyRules.test.ts
 pipeline/__tests__/upcomingNetwork.test.ts
 scripts/__tests__/agencyDerivedFiles-4914.test.ts
 scripts/__tests__/agencyLinkCheck.test.ts
+scripts/__tests__/aptSkipsMicrosoftSource.test.ts
 scripts/__tests__/atlasMcp.test.ts
 scripts/__tests__/batchCheckWorkflow.test.ts
 scripts/__tests__/clearStaleAutomationBranch-5176.test.ts
