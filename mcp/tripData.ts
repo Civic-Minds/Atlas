@@ -6,7 +6,7 @@
  */
 import type { DayType } from '../shared/rules/days';
 import { stopMatchText } from '../shared/stopNameText';
-import { headwayAmount, headwayEvery, headwayEveryList } from '../shared/headwayText';
+import { headwayAmount, headwayEvery } from '../shared/headwayText';
 import { frequencyShown, frequencyText } from '../shared/frequencyDisplay';
 import { metresBetween } from '../shared/geoDistance';
 import { tripsBetween, departuresFrom, dayStartsByHeadsignOf, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, dayStartsOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../shared/timetable';
@@ -16,7 +16,7 @@ import { feedPlaceName } from '../shared/nameCase';
 import { branchPlaceName, branchRepeatsRouteName } from '../shared/format';
 import type { McpStop } from '../shared/mcpStore';
 import { pooledReadingInWindow } from '../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, closePairs, departureMerge } from '../shared/combinedService';
+import { closePairs, departureMerge } from '../shared/combinedService';
 import { runningTimeSummary, runsRange } from '../pipeline/runningTime';
 import { agencyNames } from '../shared/agencyName';
 import { MCP_ANSWER_NOTES } from './answerNotes';
@@ -24,7 +24,6 @@ import { currentStore, routeLongNames, findRoute } from './atlasData';
 import { routeLabels } from '../shared/format';
 
 export { runningTimeSummary, runsRange };
-export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
 /** How near a stop on another agency must be to the matched stops to count as the same place: a short walk. */
 const SAME_PLACE_METRES = 500;
 /** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. The transfer
@@ -32,8 +31,8 @@ const SAME_PLACE_METRES = 500;
 export const MAX_SHARD_READS = 30;
 
 /**
- * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one, except where trips already come every
- * STEADY_STREAM_MAX_MINUTES minutes or more often across the window, CIV-3512).
+ * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (trips leaving in the same minute count as one; every other trip counts,
+ * CIV-5146).
  * Uneven combined trips read as the stops read them (#1667, CIV-53; #2009): the typical wait to the longest gap, in the one range rule's
  * words, and only the longest gap where that rule shows no range.
  */
@@ -54,9 +53,9 @@ export { departureMerge };
 /** #2026: the leaveTogether line for one window, whose counts add up: tripsListed − departuresCountedAsOne = departures. */
 export function leaveTogether(window: string, starts: number[], start: number, end: number) {
   const m = departureMerge(starts, start, end);
-  return { window, tripsListed: m.trips, sameMinute: m.sameMinute, withinAMinute: m.withinAMinute, departuresCountedAsOne: m.sameMinute + m.withinAMinute, departures: m.departures };
+  return { window, tripsListed: m.trips, sameMinute: m.sameMinute, departuresCountedAsOne: m.sameMinute, departures: m.departures };
 }
-export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), count as one departure (except where the window's trips already come ${headwayEveryList([STEADY_STREAM_MAX_MINUTES])} minutes or more often, where each different minute counts), which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
+export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute) count as one departure; every other trip counts. That leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
 
 /** A short label for an agency in a list of several: its short name, never a city (CIV-4003). */
 export const agencyLabel = (name: string) => agencyNames(name).name;
@@ -192,7 +191,7 @@ export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = fa
   // where the card has the route's own row here, the one-route reading gives counts only, so the MCP says what the card says.
   if (countsOnly) return {
     stops: stops.map(s => ({ towards: s.towards, periods: Object.fromEntries(TIME_PERIODS.map(p => { const { trips, departures } = combinedReading(s.starts, p.startHour * 60, p.endHour * 60); return [periodWithHours(p.key), { trips, departures }]; }).filter(([, r]) => (r as { departures: number }).departures > 0)) })),
-    rule: `Only this route's departures at this stop, one entry per side of the street or platform: trips listed, and departures after counting two ${BUNCHED_MINUTES} minute or less apart as one. How often it comes is the stop card's figure (routes[].destinations), the one the site shows: give that, never a frequency worked out from these counts.`,
+    rule: `Only this route's departures at this stop, one entry per side of the street or platform: trips listed, and departures after counting trips in the same minute as one. How often it comes is the stop card's figure (routes[].destinations), the one the site shows: give that, never a frequency worked out from these counts.`,
   };
   return {
     stops: stops.map(s => ({
@@ -202,7 +201,7 @@ export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = fa
       periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
     // #2228: with a route asked for, the reading is that route's alone, and says so.
-    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since each is its own place to board.`,
+    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: departures in the same minute count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since each is its own place to board.`,
   };
 }
 

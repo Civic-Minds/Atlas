@@ -1,8 +1,7 @@
-import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService.js';
 import type { HeadwayByHour, PeriodGapSpread, PeriodTopGaps, RouteDepartureSpan } from '../../shared/routeProperties.js';
 import { median } from '../../shared/segmentStats.js';
 import { PERIOD_MINUTES as PERIODS, SPARKLINE_HOURS, type HeadwayByHourMaxGap, type HeadwayByPeriod, type HeadwayByPeriodMaxGap, type HeadwayByPeriodRange, type PeriodKey } from '../../shared/config.js';
-import { MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO } from '../../shared/rules/frequency.js';
+import { LONE_PAIR_MAX_MINUTES, MIN_SCHEDULE_DEPARTURES, RANGE_HOLE_MIN_EXTRA_MINUTES, RANGE_HOLE_MIN_GAPS, RANGE_HOLE_MIN_RATIO } from '../../shared/rules/frequency.js';
 import { adaptiveMedianHeadwayInWindow, clockMinute, departuresInWindow, forCrossMidnightWindow, medianHeadwayInWindow, oncePerClockMinute, withNextMorning } from './windows.js';
 import { isSteadyPeriodGaps, isSustainedHeadway, periodHeadwayInWindow } from './sustained.js';
 
@@ -53,8 +52,6 @@ export function computePeriodCoverageHeadways(departureTimes: number[], windows:
  * the wait inside the period. This keeps the value useful to riders while ensuring the gap is not
  * silently dropped from both adjacent periods (#281).
  */
-// BUNCHED_DEPARTURE_MINUTES lives in shared/combinedService.ts (CIV-1092), with every other combining rule.
-
 export function computePeriodMaxGaps(departureTimes: number[]): HeadwayByPeriodMaxGap {
   const result: HeadwayByPeriodMaxGap = {};
   for (const [key, { start, end }] of Object.entries(PERIODS) as [PeriodKey, { start: number; end: number }][]) {
@@ -77,11 +74,11 @@ export function computePeriodMaxGaps(departureTimes: number[]): HeadwayByPeriodM
       }
     }
     // CIV-1721 (#1548): a period whose only gap lies between two departures both inside it, at most
-    // BUNCHED_DEPARTURE_MINUTES apart, has one bus to a rider, so no gap: LA Metro 217's doubled school
+    // LONE_PAIR_MAX_MINUTES apart, has one bus to a rider, so no gap: LA Metro 217's doubled school
     // trip to Washington Fairfax Hub (15:32 and 15:33) read a PM peak longest gap of 1. A pair further
     // apart keeps its gap, a real wait (St-Lévis 200 at 14:22 and 14:51 keeps 29). Coverage still shows
     // the wait across the period.
-    result[key] = gaps === 1 && onlyGapInside && pairGap <= BUNCHED_DEPARTURE_MINUTES ? null : maxGap;
+    result[key] = gaps === 1 && onlyGapInside && pairGap <= LONE_PAIR_MAX_MINUTES ? null : maxGap;
   }
   return result;
 }
