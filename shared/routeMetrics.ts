@@ -132,6 +132,15 @@ export function dayHealth(snapshotsByDate: ReadonlyMap<string, number>, typeOf: 
   });
 }
 
+/**
+ * The service dates a route's figures can use: dates with a schedule, up to the archive's last service date (#1858: a day
+ * the archive has not reached yet, with only its first early cars out, is not a day yet). The window and the weeks both
+ * read from this, so every route's weeks end on the same day and the network's weeks stay 7 days (CIV-5181).
+ */
+export function serviceDatesReached(runDates: Iterable<string>, lastServiceDate: string, hasSchedule: (date: string) => unknown): string[] {
+  return [...new Set(runDates)].filter(d => hasSchedule(d) && d <= lastServiceDate).sort();
+}
+
 /** The last two weeks of dates (this week = the newest 7, last week = the 7 before), with their healthy days. */
 export function weekSplit(dates: readonly string[], health: readonly DayHealth[]): { thisWeek: string[]; lastWeek: string[]; thisHealthy: string[]; lastHealthy: string[] } {
   const sorted = [...dates].sort();
