@@ -40,7 +40,7 @@ import { rankEntries, countRankEntries, sharePercent } from './rankCounts';
 import { vsRouteLists } from './compareVs';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 import { vehiclesWordForLabels } from '../shared/modeVehicles';
-import { PAGE_NAMES } from '../shared/pageNames';
+import { MCP_SERVER_TITLE, PAGE_NAMES } from '../shared/pageNames';
 import { leftOutIn, unknownRegion, networkTotals } from './regionTotals';
 
 /** CIV-3508: a route as the map and cards label it (mcp/routeName.ts). */
@@ -569,15 +569,15 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
     };
     if (!route) {
       const total = await totalFor();
-      if (!total) return { agency: a.name, period: periodWithHours(key), ...nowInfo, scheduleValidThrough: validThrough(a), answer: `Atlas Studio has no ${figuresName} for ${a.name} in the ${PERIOD_LABELS[key].replace(/^(?![AP]M)\w/, c => c.toLowerCase())} yet. Don't estimate a number yourself.` };
-      return { agency: a.name, ...nowInfo, day: 'A representative weekday.', scheduleValidThrough: validThrough(a), agencyTotal: total, source: `Atlas Studio's ${figuresName}, worked out from the agency's own schedule.` };
+      if (!total) return { agency: a.name, period: periodWithHours(key), ...nowInfo, scheduleValidThrough: validThrough(a), answer: `${MCP_SERVER_TITLE} has no ${figuresName} for ${a.name} in the ${PERIOD_LABELS[key].replace(/^(?![AP]M)\w/, c => c.toLowerCase())} yet. Don't estimate a number yourself.` };
+      return { agency: a.name, ...nowInfo, day: 'A representative weekday.', scheduleValidThrough: validThrough(a), agencyTotal: total, source: `${MCP_SERVER_TITLE}'s ${figuresName}, worked out from the agency's own schedule.` };
     }
     // The file names routes by short name ("blue" for Viva Blue, #1632): resolve the name as the other tools do, then fall back to it as typed.
     const named = data.findRoute(list, route);
     const tried = named ? await data.busesNeeded(a.slug, named.shortName, key) : null;
     const res = tried?.cached && tried.groups.length ? tried : await data.busesNeeded(a.slug, route, key);
     const period = periodWithHours(key);
-    if (!res.cached) return { agency: a.name, route, period, ...nowInfo, scheduleValidThrough: validThrough(a), answer: `Atlas Studio has no ${figuresName} for ${a.name} yet. They are worked out once per agency ahead of time, not while you wait. Don't estimate a number yourself.` };
+    if (!res.cached) return { agency: a.name, route, period, ...nowInfo, scheduleValidThrough: validThrough(a), answer: `${MCP_SERVER_TITLE} has no ${figuresName} for ${a.name} yet. They are worked out once per agency ahead of time, not while you wait. Don't estimate a number yourself.` };
     if (!res.groups.length) return { agency: a.name, route, period, ...nowInfo, scheduleValidThrough: validThrough(a), answer: `Route ${route} isn't in ${a.name}'s ${figuresName} for the ${PERIOD_LABELS[key].replace(/^(?![AP]M)\w/, c => c.toLowerCase())}: it may not run then, or its number is written differently.` };
     const missing = every != null && !STUDIO_TARGETS.includes(every);
     const targets = every != null && !missing ? [every] : [...STUDIO_TARGETS];
@@ -605,10 +605,10 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
       })),
       ...(await totalFor().then(t => (t ? { agencyTotal: t } : {}))),
       targetsNote: MCP_ANSWER_NOTES.targets(vehicles),
-      ...(missing ? { warning: `Atlas Studio works these out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes, not ${headwayEveryList([every])}. Give the nearest of those and today's counts (scheduledNow and neededAtCurrentFrequency); don't work out ${every} yourself.` } : {}),
+      ...(missing ? { warning: `${MCP_SERVER_TITLE} works these out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes, not ${headwayEveryList([every])}. Give the nearest of those and today's counts (scheduledNow and neededAtCurrentFrequency); don't work out ${every} yourself.` } : {}),
       // CIV-4418 round 1 (B6): an assistant added Kingston's routes one by one and called the sum Atlas's.
       howToRead: MCP_ANSWER_NOTES.busesHowToRead(vehicles),
-      source: `Atlas Studio's ${figuresName}, worked out from the agency's own schedule.`,
+      source: `${MCP_SERVER_TITLE}'s ${figuresName}, worked out from the agency's own schedule.`,
     };
   },
   routes_near: async ({ agency: q, place, metres, when }) => {

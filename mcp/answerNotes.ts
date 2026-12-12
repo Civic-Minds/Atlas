@@ -12,7 +12,7 @@ import { joinList } from '../shared/overflowText';
 import { CLOSE_PAIR_MAX_MINUTES } from '../shared/combinedService';
 import { NIGHT_HOURS_LABEL } from '../shared/nightService';
 import { ALONG_ROUTE_METRES } from '../shared/rules/limits';
-import { PAGE_NAMES } from '../shared/pageNames';
+import { MCP_SERVER_TITLE, PAGE_NAMES } from '../shared/pageNames';
 import { longDate } from '../shared/dateText';
 
 /** CIV-4728 (W4): Live's one name in every note, from the shared page names, never typed. */
@@ -83,9 +83,9 @@ export const MCP_ANSWER_NOTES = {
   kmNotBuilt: (agency: string) => `Atlas has no km figure for ${agency} yet: its published timetable was built before Atlas measured km. Give trips and trip-hours only; never work out a km figure.`,
 
   // buses_needed
-  nowDay: (day: string, figuresName: string) => `It's ${day} there now, but Atlas Studio's ${figuresName} are for a weekday.`,
+  nowDay: (day: string, figuresName: string) => `It's ${day} there now, but ${MCP_SERVER_TITLE}'s ${figuresName} are for a weekday.`,
   olderSchedule: (feed: string) => `These figures come from an older schedule file (${feed}) than the newest one on this Mac.`,
-  targets: (vehicles: string) => `Atlas Studio works ${vehicles} out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes. For any other frequency, say Atlas has no figure; don't work one out yourself.`,
+  targets: (vehicles: string) => `${MCP_SERVER_TITLE} works ${vehicles} out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes. For any other frequency, say Atlas has no figure; don't work one out yourself.`,
   // CIV-4418 round 1 (B6): an assistant added Kingston's routes one by one and called the sum Atlas's.
   busesHowToRead: (vehicles: string) => `Every count here is of ${vehicles}; the field names say "Buses" for every mode. 'scheduledNow' is ${vehicles} on these routes at the middle of the period; 'neededAtCurrentFrequency' is ${vehicles} needed at each pattern's own frequency (running time plus layover, divided by the minutes between ${vehicles}, rounded up once for the group). Where branches share a middle section, a target is for that middle, and its trips go to the branches in their current shares ('WithBranchesEven' splits them evenly). Trips to and from the garage are not in schedules and not counted. 'runningMinutesAllPatterns' and 'layoverMinutesAllPatterns' add up every direction and branch of the group (short turns left out), so they are not one round trip: never divide them by a frequency to check or replace a count. Atlas gives no total across groups: asked to add them up, count each group once (routes listed together in routesSharingBuses share the same ${vehicles}, so never add them route by route) and say the total is your sum, not an Atlas figure.`,
 
@@ -121,7 +121,7 @@ export const MCP_ANSWER_NOTES = {
   // stop_frequency
   // CIV-4736: combined_frequency asked with routes and no stops answered 'No stop matching ""'.
   // CIV-4800 (#1508, Ryan picked 1): a route that runs only part of a period reads in the route card's words, as Studio shows it.
-  changesPartPeriod: 'Where a route runs only part of a part of the day, before and after are the route card\'s words ("every 60 min until 5:17 PM"), as Atlas Studio shows them; give those. mapGrade is the map\'s grade for the whole part of the day: give it only as a second line.',
+  changesPartPeriod: `Where a route runs only part of a part of the day, before and after are the route card's words ("every 60 min until 5:17 PM"), as ${MCP_SERVER_TITLE} shows them; give those. mapGrade is the map's grade for the whole part of the day: give it only as a second line.`,
   giveTwoStops: 'combined_frequency needs the stop the trips leave from (from_stop) and a stop they reach (to_stop). Ask which stretch is meant; for every route leaving one stop, use stop_frequency.',
   giveStop: 'Give a stop name or corner (stop), or one stop\'s ID (stop_id).',
   // CIV-4720: stop "Oakwood & Eglinton" with stop_id 5916 answered for Oakwood & St Clair without a word.
