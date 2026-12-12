@@ -1,6 +1,6 @@
 # MCP gate: answers changed by this update
 
-Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (CIV-3199).
+Snapshot release-mxg3fst5. 39 changed, 0 new, 0 gone. Read each before merging (CIV-3199).
 
 ## route-mbta-1-sat
 
@@ -204,7 +204,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -231,6 +231,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "sameNameRoutes": [
 -   {
 -    "route": "66",
@@ -449,7 +450,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -700,7 +701,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -727,6 +728,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "sameNameRoutes": [
 -   {
 -    "route": "66",
@@ -1026,7 +1028,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -1408,7 +1410,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:25 AM",
@@ -1698,7 +1700,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:25 AM",
@@ -1905,7 +1907,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -2135,7 +2137,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -2485,6 +2487,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "hours": "11 PM–2 AM",
 -    "waitMinutes": 76,
 -    "shown": "Irregular",
+-    "meaning": "Atlas grades this part of the day as every 76 min, not by the trips that run: service starts or stops partway through it (the card: every 6 min until 12:51 AM; every 13 min until 12:33 AM; every 13 min until 12:18 AM; every 6 min until 12:44 AM; every 13 min until 1:01 AM; every 13 min until 1 AM), and Atlas counts the wait to the edge of the period (11 PM–2 AM). This is Atlas's rule, not a data error.",
 -    "filter": {
 -     "wait": 76,
 -     "keptAt": null
@@ -2585,7 +2588,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:10 AM",
@@ -2620,6 +2623,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route Red Line, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "mapLink": "https://www.transitatlas.fyi/?route=mbta%3A%3ARed&day=Weekday",
 -  "scheduleValidThrough": "2026-12-12",
 -  "source": "Atlas's published schedule data for this agency.",
@@ -3004,7 +3008,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:10 AM",
@@ -3251,7 +3255,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -3278,6 +3282,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "sameNameRoutes": [
 -   {
 -    "route": "66",
@@ -3496,7 +3501,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -3681,7 +3686,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:21 AM",
@@ -3726,6 +3731,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route 4, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "mapLink": "https://www.transitatlas.fyi/?route=mbta%3A%3A4&day=Weekday",
 -  "scheduleValidThrough": "2026-12-12",
 -  "source": "Atlas's published schedule data for this agency.",
@@ -3866,7 +3872,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:21 AM",
@@ -4122,7 +4128,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:55 AM",
@@ -4149,6 +4155,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -  ],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 -  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
+-  "liveNote": "Atlas Live doesn't record route 1, so Atlas has no figures for how it actually runs: these are the published schedule's figures only. Say so beside them.",
 -  "sameNameRoutes": [
 -   {
 -    "route": "66",
@@ -4366,7 +4373,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:55 AM",
@@ -4744,7 +4751,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -5115,7 +5122,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -5364,7 +5371,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -5600,7 +5607,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -5840,7 +5847,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5 AM",
@@ -6075,7 +6082,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5 AM",
@@ -6293,7 +6300,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:30 AM",
@@ -6502,7 +6509,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:30 AM",
@@ -6730,7 +6737,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "from": null
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "4:42 AM",
@@ -6950,7 +6957,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
@@ -7161,7 +7168,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:52 AM",
@@ -7370,7 +7377,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:52 AM",
@@ -7583,13 +7590,12 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:12 AM",
 -   "last": "8:05 PM",
 -   "breaks": [
--    "7:57 AM–9:01 AM",
 -    "11:51 AM–1:24 PM"
 -   ]
 -  },
@@ -7798,7 +7804,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:12 AM",
@@ -7985,6 +7991,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "hours": "7–11 PM",
 -    "waitMinutes": 64,
 -    "shown": "Irregular",
+-    "meaning": "Atlas grades this part of the day as every 64 min, not by the trips that run: service starts or stops partway through it (the card: every 32 min until 8:21 PM, then every 60 min; every 29 min until 8:31 PM, then every 60 min), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
 -    "filter": {
 -     "wait": 64,
 -     "keptAt": null
@@ -8107,7 +8114,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "during the 5 AM hour",
@@ -8422,7 +8429,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "during the 5 AM hour",
@@ -8470,286 +8477,6 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +  "source": "Atlas's published schedule data for this agency.",
 +  "credit": "[Data used in this product or service is provided with the permission of Metrolinx. Metrolinx makes no representations or warranties of any kind, express or implied, with respect to the Data and assumes no responsibility for the accuracy or currency of the data used in this product or service.](https://www.gotransit.com/en/partner-with-us/software-developers)",
 +  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-+ }
-```
-
-## route-tcat-1
-
-```diff
-- {
--  "agency": "Tompkins Consolidated Area Transit",
--  "route": "10",
--  "name": "10",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 66,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 66,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop via Stewart",
--        "value": "every 12 min from 7:06 AM"
--       }
--      ],
--      "readAt": "Milstein Hall"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 12,
--    "shown": "every 12 min",
--    "filter": {
--     "wait": 12,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Last Loop",
--        "value": "every 24 min until 11:58 AM"
--       }
--      ],
--      "readAt": "Milstein Hall"
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 26,
--    "shown": "every 12–26 min",
--    "filter": {
--     "wait": 26,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Loop via Stewart",
--        "value": "every 12–26 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "some trips (2), but no regular frequency",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "7 AM",
--   "last": "7:12 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "1",
--    "towards": "Loop via Stewart",
--    "from": "Ithaca Commons - Tioga Street (10)",
--    "to": "State/MLK @ Stewart",
--    "stops": 12,
--    "trips": 63
--   },
--   {
--    "direction": "1",
--    "towards": "Last Loop",
--    "from": "Ithaca Commons - Tioga Street (10)",
--    "to": "Ithaca Commons - Seneca St",
--    "stops": 13,
--    "trips": 5
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=tcat%3A%3A10&day=Weekday",
--  "scheduleValidThrough": "2026-12-19",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Tompkins Consolidated Area Transit",
-+  "route": "10",
-+  "name": "10",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 66,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 66 min, not by the trips that run: service starts or stops partway through it (the card: every 12 min from 7:06 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 66,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop via Stewart",
-+        "value": "every 12 min from 7:06 AM"
-+       }
-+      ],
-+      "readAt": "Milstein Hall"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 12,
-+    "shown": "every 12 min",
-+    "filter": {
-+     "wait": 12,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Last Loop",
-+        "value": "every 24 min until 11:58 AM"
-+       }
-+      ],
-+      "readAt": "Milstein Hall"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 26,
-+    "shown": "every 12–26 min",
-+    "filter": {
-+     "wait": 26,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Loop via Stewart",
-+        "value": "every 12–26 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "some trips (2), but no regular frequency",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7 AM",
-+   "last": "7:12 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "1",
-+    "towards": "Loop via Stewart",
-+    "from": "Ithaca Commons - Tioga Street (10)",
-+    "to": "State/MLK @ Stewart",
-+    "stops": 12,
-+    "trips": 63
-+   },
-+   {
-+    "direction": "1",
-+    "towards": "Last Loop",
-+    "from": "Ithaca Commons - Tioga Street (10)",
-+    "to": "Ithaca Commons - Seneca St",
-+    "stops": 13,
-+    "trips": 5
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=tcat%3A%3A10&day=Weekday",
-+  "scheduleValidThrough": "2026-12-19",
-+  "source": "Atlas's published schedule data for this agency."
 + }
 ```
 
@@ -8952,7 +8679,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:08 AM",
@@ -9189,7 +8916,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:08 AM",
@@ -9228,308 +8955,6 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=tcat%3A%3A11&day=Weekday",
 +  "scheduleValidThrough": "2026-12-19",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-emerygoround-1
-
-```diff
-- {
--  "agency": "Emery Go-Round",
--  "route": "Hollis",
--  "name": "Hollis",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to MacArthur BART Station (Timepoint)",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to MacArthur BART Station (Timepoint)",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 15,
--    "shown": "every 15 min",
--    "filter": {
--     "wait": 15,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to MacArthur BART Station (Timepoint)",
--        "value": "every 15 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 87,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 87,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to MacArthur BART Station (Timepoint)",
--        "value": "every 15 min until 9:33 PM"
--       }
--      ],
--      "readAt": "Hollis @ 65th NB"
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "some trips (2), but no regular frequency",
--    "meaning": "All 2 start the morning, in the 5 AM hour; the night's last boarding is at 9:20 PM, so none run in the night",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "5:30 AM",
--   "last": "9:20 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "MacArthur BART Station (Timepoint)",
--    "from": "Park Ave @ San Pablo (IHOP) WB",
--    "to": "MacArthur BART Station (Timepoint)",
--    "stops": 18,
--    "trips": 65
--   },
--   {
--    "direction": "0",
--    "towards": "Berkeley Bowl SB (Timepoint)",
--    "from": "MacArthur BART Station (Timepoint)",
--    "to": "Berkeley Bowl SB (Timepoint)",
--    "stops": 11,
--    "trips": 3
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=emerygoround%3A%3A748a8203-930f-4615-a62b-46ee99aa7e01&day=Weekday",
--  "scheduleValidThrough": "2027-11-27",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Emery Go-Round",
-+  "route": "Hollis",
-+  "name": "Hollis",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to MacArthur BART Station (Timepoint)",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to MacArthur BART Station (Timepoint)",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 15,
-+    "shown": "every 15 min",
-+    "filter": {
-+     "wait": 15,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to MacArthur BART Station (Timepoint)",
-+        "value": "every 15 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 87,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 87 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:33 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 87,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to MacArthur BART Station (Timepoint)",
-+        "value": "every 15 min until 9:33 PM"
-+       }
-+      ],
-+      "readAt": "Hollis @ 65th NB"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "some trips (2), but no regular frequency",
-+    "meaning": "All 2 start the morning, in the 5 AM hour; the night's last boarding is at 9:20 PM, so none run in the night",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "5:30 AM",
-+   "last": "9:20 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "MacArthur BART Station (Timepoint)",
-+    "from": "Park Ave @ San Pablo (IHOP) WB",
-+    "to": "MacArthur BART Station (Timepoint)",
-+    "stops": 18,
-+    "trips": 65
-+   },
-+   {
-+    "direction": "0",
-+    "towards": "Berkeley Bowl SB (Timepoint)",
-+    "from": "MacArthur BART Station (Timepoint)",
-+    "to": "Berkeley Bowl SB (Timepoint)",
-+    "stops": 11,
-+    "trips": 3
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=emerygoround%3A%3A748a8203-930f-4615-a62b-46ee99aa7e01&day=Weekday",
-+  "scheduleValidThrough": "2027-11-27",
 +  "source": "Atlas's published schedule data for this agency."
 + }
 ```
@@ -9696,7 +9121,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:26 AM",
@@ -9886,7 +9311,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:26 AM",
@@ -10079,7 +9504,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:32 AM",
@@ -10267,7 +9692,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:32 AM",
@@ -10296,535 +9721,6 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=decatur%3A%3A2&day=Weekday",
 +  "scheduleValidThrough": "2026-12-31",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-las-cruces-1
-
-```diff
-- {
--  "agency": "RoadRUNNER Transit (Las Cruces)",
--  "route": "Blue Aggie Shuttle",
--  "name": "Blue Aggie Shuttle",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 74,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 74,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Research/Standley",
--        "value": "every 20 min from 7:14 AM"
--       }
--      ],
--      "readAt": "Gregg & Espina (DACC)"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 20,
--    "shown": "every 20 min",
--    "filter": {
--     "wait": 20,
--     "keptAt": 20
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Research/Standley",
--        "value": "every 20 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 66,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 66,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Research/Standley",
--        "value": "every 20 min until 5:54 PM"
--       }
--      ],
--      "readAt": "Gregg & Espina (DACC)"
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "7:10 AM",
--   "last": "5:50 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Research/Standley",
--    "from": "Center & Sam Steel Way",
--    "to": "Research/Standley",
--    "stops": 13,
--    "trips": 33
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=las-cruces%3A%3A5582&day=Weekday",
--  "scheduleValidThrough": "2027-12-31",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "RoadRUNNER Transit (Las Cruces)",
-+  "route": "Blue Aggie Shuttle",
-+  "name": "Blue Aggie Shuttle",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 74,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 74 min, not by the trips that run: service starts or stops partway through it (the card: every 20 min from 7:14 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 74,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Research/Standley",
-+        "value": "every 20 min from 7:14 AM"
-+       }
-+      ],
-+      "readAt": "Gregg & Espina (DACC)"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 20,
-+    "shown": "every 20 min",
-+    "filter": {
-+     "wait": 20,
-+     "keptAt": 20
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Research/Standley",
-+        "value": "every 20 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 66,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 66 min, not by the trips that run: service starts or stops partway through it (the card: every 20 min until 5:54 PM), and Atlas counts the wait to the edge of the period (3–7 PM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 66,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Research/Standley",
-+        "value": "every 20 min until 5:54 PM"
-+       }
-+      ],
-+      "readAt": "Gregg & Espina (DACC)"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7:10 AM",
-+   "last": "5:50 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Research/Standley",
-+    "from": "Center & Sam Steel Way",
-+    "to": "Research/Standley",
-+    "stops": 13,
-+    "trips": 33
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=las-cruces%3A%3A5582&day=Weekday",
-+  "scheduleValidThrough": "2027-12-31",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-las-cruces-2
-
-```diff
-- {
--  "agency": "RoadRUNNER Transit (Las Cruces)",
--  "route": "Green Aggie Shuttle",
--  "name": "Green Aggie Shuttle",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 70,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 70,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Pan Am",
--        "value": "every 10 min from 7:10 AM"
--       }
--      ],
--      "readAt": "Gerald Thomas"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 10,
--    "shown": "every 10 min",
--    "filter": {
--     "wait": 10,
--     "keptAt": 10
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Pan Am",
--        "value": "every 10 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 10,
--    "shown": "every 10 min until 6 PM",
--    "filter": {
--     "wait": 10,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Pan Am",
--        "value": "every 10 min until 6 PM"
--       }
--      ],
--      "readAt": "Gerald Thomas"
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "7 AM",
--   "last": "5:50 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Pan Am",
--    "from": "Pan Am",
--    "to": "Stewart/Williams OB",
--    "stops": 4,
--    "trips": 65
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=las-cruces%3A%3A5583&day=Weekday",
--  "scheduleValidThrough": "2027-12-31",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "RoadRUNNER Transit (Las Cruces)",
-+  "route": "Green Aggie Shuttle",
-+  "name": "Green Aggie Shuttle",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 70,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 70 min, not by the trips that run: service starts or stops partway through it (the card: every 10 min from 7:10 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 70,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Pan Am",
-+        "value": "every 10 min from 7:10 AM"
-+       }
-+      ],
-+      "readAt": "Gerald Thomas"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 10,
-+    "shown": "every 10 min",
-+    "filter": {
-+     "wait": 10,
-+     "keptAt": 10
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Pan Am",
-+        "value": "every 10 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 10,
-+    "shown": "every 10 min until 6 PM",
-+    "filter": {
-+     "wait": 10,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Pan Am",
-+        "value": "every 10 min until 6 PM"
-+       }
-+      ],
-+      "readAt": "Gerald Thomas"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7 AM",
-+   "last": "5:50 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Pan Am",
-+    "from": "Pan Am",
-+    "to": "Stewart/Williams OB",
-+    "stops": 4,
-+    "trips": 65
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=las-cruces%3A%3A5583&day=Weekday",
-+  "scheduleValidThrough": "2027-12-31",
 +  "source": "Atlas's published schedule data for this agency."
 + }
 ```
@@ -10988,7 +9884,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
@@ -11175,7 +10071,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -11203,293 +10099,6 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
 +  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
 +  "mapLink": "https://www.transitatlas.fyi/?route=nantucket%3A%3A6277&day=Weekday",
-+  "scheduleValidThrough": "2027-03-01",
-+  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-nantucket-2
-
-```diff
-- {
--  "agency": "Nantucket Regional Transit Authority (The WAVE)",
--  "route": "Miacomet Loop",
--  "name": "Miacomet Loop",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 79,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 79,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Downtown (Washington Street Greenhound Stop)",
--        "value": "every 45 min from 7:19 AM"
--       }
--      ],
--      "readAt": "Marble Way"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 45,
--    "shown": "every 45 min",
--    "filter": {
--     "wait": 45,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Downtown (Washington Street Greenhound Stop)",
--        "value": "every 45 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 45,
--    "shown": "every 45 min",
--    "filter": {
--     "wait": 45,
--     "keptAt": 60
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Downtown (Washington Street Greenhound Stop)",
--        "value": "every 45 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 86,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 86,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Downtown (Washington Street Greenhound Stop)",
--        "value": "every 45 min until 9:34 PM"
--       }
--      ],
--      "readAt": "Marble Way"
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "7 AM",
--   "last": "9:15 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "0",
--    "towards": "Downtown (Washington Street Greenhound Stop)",
--    "from": "Downtown (Washington Street, Greenhound Stop)",
--    "to": "Francis Street/Washington Street (Inbound)",
--    "stops": 32,
--    "trips": 20
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=nantucket%3A%3A2885&day=Weekday",
--  "scheduleValidThrough": "2027-03-01",
--  "source": "Atlas's published schedule data for this agency."
-- }
-+ {
-+  "agency": "Nantucket Regional Transit Authority (The WAVE)",
-+  "route": "Miacomet Loop",
-+  "name": "Miacomet Loop",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 79,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 79 min, not by the trips that run: service starts or stops partway through it (the card: every 45 min from 7:19 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 79,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Downtown (Washington Street Greenhound Stop)",
-+        "value": "every 45 min from 7:19 AM"
-+       }
-+      ],
-+      "readAt": "Marble Way"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 45,
-+    "shown": "every 45 min",
-+    "filter": {
-+     "wait": 45,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Downtown (Washington Street Greenhound Stop)",
-+        "value": "every 45 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 45,
-+    "shown": "every 45 min",
-+    "filter": {
-+     "wait": 45,
-+     "keptAt": 60
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Downtown (Washington Street Greenhound Stop)",
-+        "value": "every 45 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 86,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 86 min, not by the trips that run: service starts or stops partway through it (the card: every 45 min until 9:34 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 86,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Downtown (Washington Street Greenhound Stop)",
-+        "value": "every 45 min until 9:34 PM"
-+       }
-+      ],
-+      "readAt": "Marble Way"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "7 AM",
-+   "last": "9:15 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "0",
-+    "towards": "Downtown (Washington Street Greenhound Stop)",
-+    "from": "Downtown (Washington Street, Greenhound Stop)",
-+    "to": "Francis Street/Washington Street (Inbound)",
-+    "stops": 32,
-+    "trips": 20
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=nantucket%3A%3A2885&day=Weekday",
 +  "scheduleValidThrough": "2027-03-01",
 +  "source": "Atlas's published schedule data for this agency."
 + }
@@ -11654,7 +10263,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
@@ -11841,7 +10450,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -11965,14 +10574,12 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "from": null
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "8 AM",
 -   "last": "2:50 PM",
--   "breaks": [
--    "9:55 AM–2:50 PM"
--   ]
+-   "breaks": []
 -  },
 -  "branches": [],
 -  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
@@ -12069,7 +10676,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "8 AM",
@@ -12209,14 +10816,12 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "9 AM",
 -   "last": "4:18 PM",
--   "breaks": [
--    "9:42 AM–11 AM"
--   ]
+-   "breaks": []
 -  },
 -  "branches": [
 -   {
@@ -12363,7 +10968,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "9 AM",
@@ -12588,7 +11193,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:47 AM",
@@ -12596,8 +11201,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -   "breaks": [
 -    "8:20 AM–11:48 AM",
 -    "11:55 AM–1:13 PM",
--    "1:55 PM–3:13 PM",
--    "8:55 PM–10:13 PM"
+-    "1:55 PM–3:13 PM"
 -   ]
 -  },
 -  "branches": [
@@ -12817,7 +11421,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:47 AM",
@@ -12875,6 +11479,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "hours": "6–9 AM",
 -    "waitMinutes": 83,
 -    "shown": "Irregular",
+-    "meaning": "Atlas grades this part of the day as every 83 min, not by the trips that run: service starts or stops partway through it (the card: every 30 min from 7:11 AM; every 30 min from 7:23 AM), and Atlas counts the wait to the edge of the period (6–9 AM). This is Atlas's rule, not a data error.",
 -    "filter": {
 -     "wait": 83,
 -     "keptAt": null
@@ -13042,7 +11647,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:05 AM",
@@ -13259,7 +11864,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:05 AM",
@@ -13488,7 +12093,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:47 AM",
@@ -13496,8 +12101,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -   "breaks": [
 -    "8:20 AM–11:48 AM",
 -    "11:55 AM–1:13 PM",
--    "1:55 PM–3:13 PM",
--    "8:55 PM–10:13 PM"
+-    "1:55 PM–3:13 PM"
 -   ]
 -  },
 -  "branches": [
@@ -13717,7 +12321,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:47 AM",
@@ -13755,586 +12359,6 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +  "mapLink": "https://www.transitatlas.fyi/?route=summit-stage%3A%3A15693&day=Sunday",
 +  "scheduleValidThrough": "2027-04-17",
 +  "source": "Atlas's published schedule data for this agency."
-+ }
-```
-
-## route-whistler-1
-
-```diff
-- {
--  "agency": "BC Transit (Whistler)",
--  "route": "4",
--  "name": "4 — Marketplace Shuttle Free Service",
--  "mode": "Bus",
--  "day": "Weekday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 8,
--    "shown": "every 8 min from 6:31 AM",
--    "filter": {
--     "wait": 8,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 8 min from 6:31 AM"
--       }
--      ],
--      "readAt": "Main St - Marketplace"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 12,
--    "shown": "every 12 min",
--    "filter": {
--     "wait": 12,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 12 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 10,
--    "shown": "every 10 min",
--    "filter": {
--     "wait": 10,
--     "keptAt": 10
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 10 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 111,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 111,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 15 min until 9:09 PM"
--       }
--      ],
--      "readAt": "Main St - Marketplace"
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:28 AM",
--   "last": "9:06 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "1",
--    "towards": "Marketplace - Free Shuttle",
--    "from": "Gondola Transit Exch Bay 4",
--    "to": "Blackcomb Way at Olympic Plaza",
--    "stops": 6,
--    "trips": 78
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A4-WHI&day=Weekday",
--  "scheduleValidThrough": "2027-04-17",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "BC Transit (Whistler)",
-+  "route": "4",
-+  "name": "4 — Marketplace Shuttle Free Service",
-+  "mode": "Bus",
-+  "day": "Weekday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 8,
-+    "shown": "every 8 min from 6:31 AM",
-+    "filter": {
-+     "wait": 8,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 8 min from 6:31 AM"
-+       }
-+      ],
-+      "readAt": "Main St - Marketplace"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 12,
-+    "shown": "every 12 min",
-+    "filter": {
-+     "wait": 12,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 12 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 10,
-+    "shown": "every 10 min",
-+    "filter": {
-+     "wait": 10,
-+     "keptAt": 10
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 10 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 111,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 111 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:09 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 111,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 15 min until 9:09 PM"
-+       }
-+      ],
-+      "readAt": "Main St - Marketplace"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:28 AM",
-+   "last": "9:06 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "1",
-+    "towards": "Marketplace - Free Shuttle",
-+    "from": "Gondola Transit Exch Bay 4",
-+    "to": "Blackcomb Way at Olympic Plaza",
-+    "stops": 6,
-+    "trips": 78
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A4-WHI&day=Weekday",
-+  "scheduleValidThrough": "2027-04-17",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-+ }
-```
-
-## route-whistler-1-sun
-
-```diff
-- {
--  "agency": "BC Transit (Whistler)",
--  "route": "4",
--  "name": "4 — Marketplace Shuttle Free Service",
--  "mode": "Bus",
--  "day": "Sunday",
--  "figure": "waitMinutes is the typical wait",
--  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
--  "periods": [
--   {
--    "period": "AM peak",
--    "hours": "6–9 AM",
--    "waitMinutes": 8,
--    "shown": "every 8 min from 6:31 AM",
--    "filter": {
--     "wait": 8,
--     "keptAt": 30
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 8 min from 6:31 AM"
--       }
--      ],
--      "readAt": "Main St - Marketplace"
--     }
--    ]
--   },
--   {
--    "period": "Midday",
--    "hours": "9 AM–3 PM",
--    "waitMinutes": 12,
--    "shown": "every 12 min",
--    "filter": {
--     "wait": 12,
--     "keptAt": 15
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 12 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "PM peak",
--    "hours": "3–7 PM",
--    "waitMinutes": 10,
--    "shown": "every 10 min",
--    "filter": {
--     "wait": 10,
--     "keptAt": 10
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 10 min"
--       }
--      ]
--     }
--    ]
--   },
--   {
--    "period": "Evening",
--    "hours": "7–11 PM",
--    "waitMinutes": 111,
--    "shown": "Irregular",
--    "filter": {
--     "wait": 111,
--     "keptAt": null
--    },
--    "cardLines": [
--     {
--      "direction": null,
--      "lines": [
--       {
--        "label": "to Marketplace - Free Shuttle",
--        "value": "every 15 min until 9:09 PM"
--       }
--      ],
--      "readAt": "Main St - Marketplace"
--     }
--    ]
--   },
--   {
--    "period": "Late",
--    "hours": "11 PM–2 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   },
--   {
--    "period": "Overnight",
--    "hours": "2–6 AM",
--    "waitMinutes": null,
--    "shown": "no service",
--    "filter": {
--     "wait": null,
--     "keptAt": null
--    }
--   }
--  ],
--  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
--  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
--  "runsAllNight": false,
--  "service": {
--   "first": "6:28 AM",
--   "last": "9:06 PM",
--   "breaks": []
--  },
--  "branches": [
--   {
--    "direction": "1",
--    "towards": "Marketplace - Free Shuttle",
--    "from": "Gondola Transit Exch Bay 4",
--    "to": "Blackcomb Way at Olympic Plaza",
--    "stops": 6,
--    "trips": 78
--   }
--  ],
--  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
--  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
--  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A4-WHI&day=Sunday",
--  "scheduleValidThrough": "2027-04-17",
--  "source": "Atlas's published schedule data for this agency.",
--  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
--  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
-- }
-+ {
-+  "agency": "BC Transit (Whistler)",
-+  "route": "4",
-+  "name": "4 — Marketplace Shuttle Free Service",
-+  "mode": "Bus",
-+  "day": "Sunday",
-+  "figure": "waitMinutes is the typical wait",
-+  "periodsRead": "The whole route, not one stop. Its schedule gives every trip the same direction, so there is no slower direction to pick: the figures read its main stretch plus its steady branches, and the branches may run opposite ways. Don't call this the slower direction. stop_frequency gives one stop's departures, so the two can differ (#2025).",
-+  "periods": [
-+   {
-+    "period": "AM peak",
-+    "hours": "6–9 AM",
-+    "waitMinutes": 8,
-+    "shown": "every 8 min from 6:31 AM",
-+    "filter": {
-+     "wait": 8,
-+     "keptAt": 30
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 8 min from 6:31 AM"
-+       }
-+      ],
-+      "readAt": "Main St - Marketplace"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Midday",
-+    "hours": "9 AM–3 PM",
-+    "waitMinutes": 12,
-+    "shown": "every 12 min",
-+    "filter": {
-+     "wait": 12,
-+     "keptAt": 15
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 12 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "PM peak",
-+    "hours": "3–7 PM",
-+    "waitMinutes": 10,
-+    "shown": "every 10 min",
-+    "filter": {
-+     "wait": 10,
-+     "keptAt": 10
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 10 min"
-+       }
-+      ]
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Evening",
-+    "hours": "7–11 PM",
-+    "waitMinutes": 111,
-+    "shown": "Irregular",
-+    "meaning": "Atlas grades this part of the day as every 111 min, not by the trips that run: service starts or stops partway through it (the card: every 15 min until 9:09 PM), and Atlas counts the wait to the edge of the period (7–11 PM). This is Atlas's rule, not a data error.",
-+    "filter": {
-+     "wait": 111,
-+     "keptAt": null
-+    },
-+    "cardLines": [
-+     {
-+      "direction": null,
-+      "lines": [
-+       {
-+        "label": "to Marketplace - Free Shuttle",
-+        "value": "every 15 min until 9:09 PM"
-+       }
-+      ],
-+      "readAt": "Main St - Marketplace"
-+     }
-+    ]
-+   },
-+   {
-+    "period": "Late",
-+    "hours": "11 PM–2 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   },
-+   {
-+    "period": "Overnight",
-+    "hours": "2–6 AM",
-+    "waitMinutes": null,
-+    "shown": "no service",
-+    "filter": {
-+     "wait": null,
-+     "keptAt": null
-+    }
-+   }
-+  ],
-+  "branchSharedNote": "A part of the day's branchShared names each stretch several branches run together, from its first stop to its last, with no stop asked for: combined is the route card's own Shared stretch line for it, and eachBranch is each branch's own frequency, the same card lines. Give the combined figure for the shared stretch and each branch's figure for its own, naming both; the two differ by design, so never give one for the other. Where the card shows no Shared stretch line, combinedAtStop is every trip of the route at the stop named in at, counted the way combined_frequency counts them (two trips a minute or less apart count as one): say it is read at that stop. A combined figure holds only between the named stops, and for riders boarding there. waitMinutes and shown are still the whole route's grade.",
-+  "cardLinesNote": "A part of the day's cardLines are the route card's own lines, one per direction or branch: the shared stretch, each branch and each short turn, with the card's own words. Give them beside the grade, never in place of it: waitMinutes and shown are the whole route's grade (its slower direction's typical wait, counting the wait from the start of the part of the day to the first trip), so a branch line can be steadier than the grade (a route graded Irregular whose branches each run every 26 or 34). A figure in hourly is one hour's gap at that column's stop, so the two can differ for one route (TransLink 321 late night: an hour of 36 min beside a period of every 20–35): name which measure each figure is, never give two figures for one question without saying so. A direction's readAt names the stop its lines are read at: a time in a line (\"every 35 min from 4:19 PM\") is that stop's, so it can be later than the first trip's start from its first stop (directionSpans gives that).",
-+  "runsAllNight": false,
-+  "service": {
-+   "first": "6:28 AM",
-+   "last": "9:06 PM",
-+   "breaks": []
-+  },
-+  "branches": [
-+   {
-+    "direction": "1",
-+    "towards": "Marketplace - Free Shuttle",
-+    "from": "Gondola Transit Exch Bay 4",
-+    "to": "Blackcomb Way at Olympic Plaza",
-+    "stops": 6,
-+    "trips": 78
-+   }
-+  ],
-+  "branchesNote": "Branches that end at the same stop and run the same each hour are one row, with their trips counted once; a \"via\" pattern that runs differently is its own row, as in hourly. startsAt names where its trips begin. The trips in a row also count trips that end short of its end stop, so one trip can count in several rows: the rows do not add up to the route's trips. For how many trips run between two stops, use trip_time.",
-+  "ownFiguresNote": "Atlas gives each route's own minutes between trips, not how many times as often one route comes as another. Any sum, ratio, share or time you work out from these is yours: say so in the same sentence (\"by my count\", \"my estimate\"), never as Atlas's figure.",
-+  "mapLink": "https://www.transitatlas.fyi/?route=whistler%3A%3A4-WHI&day=Sunday",
-+  "scheduleValidThrough": "2027-04-17",
-+  "source": "Atlas's published schedule data for this agency.",
-+  "credit": "Schedules provided by BC Transit (Whistler) under the [BC Transit Open Data Terms of Use](https://www.bctransit.com/open-data/terms-of-use).",
-+  "creditNote": "Give this credit word for word at the end of the answer, keeping its markdown link exactly as given (the linked words are the licence's name; show no bare address): the data's licence requires it."
 + }
 ```
 
@@ -14511,7 +12535,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:38 AM",
@@ -14712,7 +12736,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:38 AM",
@@ -14918,7 +12942,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:38 AM",
@@ -15119,7 +13143,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:38 AM",
@@ -15331,7 +13355,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:09 AM",
@@ -15542,7 +13566,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:09 AM",
@@ -15758,7 +13782,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:09 AM",
@@ -15969,7 +13993,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:09 AM",
@@ -16194,14 +14218,12 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
 -   "last": "10:30 PM",
--   "breaks": [
--    "10 PM–10:20 PM"
--   ]
+-   "breaks": []
 -  },
 -  "branches": [
 -   {
@@ -16412,7 +14434,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -16634,7 +14656,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:15 AM",
@@ -16851,7 +14873,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:15 AM",
@@ -17072,14 +15094,12 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7 AM",
 -   "last": "10:30 PM",
--   "breaks": [
--    "10 PM–10:20 PM"
--   ]
+-   "breaks": []
 -  },
 -  "branches": [
 -   {
@@ -17290,7 +15310,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7 AM",
@@ -17486,7 +15506,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "6:30 AM",
@@ -17679,7 +15699,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "6:30 AM",
@@ -17897,7 +15917,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:02 AM",
@@ -18108,7 +16128,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:02 AM",
@@ -18356,7 +16376,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "5:01 AM",
@@ -18607,7 +16627,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "5:01 AM",
@@ -18807,7 +16827,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    }
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "7:02 AM",
@@ -18994,7 +17014,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    }
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "7:02 AM",
@@ -19220,7 +17240,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "from": null
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "4:42 AM",
@@ -19440,7 +17460,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
@@ -19665,7 +17685,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 -    "from": null
 -   }
 -  ],
--  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start (the whole line's service.first may be exact: its exact first, such as TTC 504's 4:03 AM, comes from the timetable, which has no per-direction version). lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
+-  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 -  "runsAllNight": false,
 -  "service": {
 -   "first": "4:42 AM",
@@ -19921,7 +17941,7 @@ Snapshot release-mxg3fst5. 46 changed, 0 new, 0 gone. Read each before merging (
 +    "from": null
 +   }
 +  ],
-+  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows (OC Transpo 7 westbound's 4:30 AM); where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
++  "directionSpansNote": "directionSpans gives each direction's first and last trip of the day, as the route card's directions read: first and last are when trips of that direction leave their first stop (from), times after midnight read as the service day, and a first said as \"during the 5 AM hour\" is all Atlas has for that direction's start. An exact first, here and in the whole line's service.first, comes from the timetable, so a trip before 5 AM shows with its own time; where a direction's first is still said by the hour, the timetable could not tell which direction the line's first trip runs, and service.first is the line's own. lastAtLineStop is the same last trip's departure at the stop the part-of-the-day figures are read at: a card's \"every 30 min until 12:23 AM\" is that, later than the last trip's start from its first stop (11:47 PM), so the two are one trip, not a conflict. Give each direction's first and last with its name; for a rider's last train from a stop use stop_frequency.",
 +  "runsAllNight": false,
 +  "service": {
 +   "first": "4:42 AM",
