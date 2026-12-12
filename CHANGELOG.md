@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **History no longer calls re-read schedules "read the older way"**: Brampton 1's Dec 2026 schedule already showed the map's grade (Evening every 37 min) but was still named as an older reading.
 - **Hour-by-hour figures use one rule everywhere**: the map's stored hour values could read two buses 4 minutes apart as "every 4" (Brampton 31, weekdays 8–9 PM) while the hour chart said every 24; they now read the same middle-or-average gap as the chart ([#1373](https://github.com/Transit-Atlas/Atlas-Internal/issues/1373))
 - **Two trips a minute apart count as two chances to board**: stops counted a pair of streetcars or trains a minute apart as one, so TTC 506 at College and Elizabeth read every 7 in the AM peak where both trips give every 5; only trips in the same minute now count as one.
 - **Atlas Studio's standards check says when a period fails by the map's rule though its typical wait passes**: HSR 6's PM peak (every 20 min, but only until 6:18 PM) read as a mistaken fail against "every 30"; the answer now says the map keeps it only at every 60 and why ([#1563](https://github.com/Transit-Atlas/Atlas-Internal/issues/1563))
