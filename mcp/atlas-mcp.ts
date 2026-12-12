@@ -95,7 +95,7 @@ const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = ser
 // whether it runs the same MCP code as the hosted one. Never blocks start-up.
 const { localBuild, hostedBuild, compareBuilds, versionLine } = await import('./versionCheck');
 const macBuild = localBuild();
-const macVersion = macBuild ? `${tools.SERVER_VERSION}+${macBuild.slice(0, 7)}` : tools.SERVER_VERSION;
+const macVersion = tools.stampedVersion(macBuild);
 void hostedBuild().then(h => console.error(`${MCP_PRODUCT_NAME} (Mac): ${versionLine(compareBuilds(macBuild, h))}`)).catch(() => {});
 
 function reply(id: unknown, result: unknown) { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n'); }
@@ -120,6 +120,6 @@ for await (const line of createInterface({ input: process.stdin })) {
     try { await useCurrentData(); outcome = await runTool(async a => withMapLinkTags(await handler(a), client), params?.arguments ?? {}); }
     catch (e) { outcome = await runTool(() => { throw e; }, {}); }
     reply(id, toolCallResult(outcome));
-    recordCall(callLog, { at: new Date().toISOString(), client: clientInfo.name, clientVersion: clientInfo.version, tool: params?.name ?? '', args, questionId: typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok: outcome.ok, error: outcome.ok ? null : cutError(outcome.text), ms: Date.now() - started, serverVersion: macVersion });
+    recordCall(callLog, { at: new Date().toISOString(), client: clientInfo.name, clientVersion: clientInfo.version, tool: params?.name ?? '', args, questionId: typeof questionId === 'string' && questionId.trim() ? questionId.trim().slice(0, 100) : null, ok: outcome.ok, ...(outcome.badInput ? { badInput: true } : {}), error: outcome.ok ? null : cutError(outcome.text), ms: Date.now() - started, serverVersion: macVersion });
   } else fail(id, -32601, `Method not found: ${method}`);
 }
