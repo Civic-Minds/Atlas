@@ -5,8 +5,6 @@
 import { searchPlaceholder } from './emptyStates';
 
 export const RESEARCH_PAGE_COPY = {
-  /** The /research index's dev-only list of every study. */
-  everyStudy: 'Every Study',
   agencySearch: searchPlaceholder('an agency'),
   columns: {
     agency: 'Agency',

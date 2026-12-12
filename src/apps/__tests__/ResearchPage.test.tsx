@@ -10,13 +10,14 @@ vi.mock('virtual:research-drafts', () => ({
 }));
 
 describe('the Research page (CIV-1550, CIV-5082)', () => {
-  it('lists each draft with a Draft tag and its kind, and its index line beside the studies Atlas lists', () => {
+  it('lists each draft with a Draft tag and its kind, and no "Every Study" list (CIV-5122, Ryan picked 1: remove it)', () => {
     render(<MemoryRouter><ResearchPage /></MemoryRouter>);
-    const cards = screen.getAllByRole('link').filter(link => !link.closest('[aria-labelledby="research-every-study"]'));
+    const cards = screen.getAllByRole('link');
     const draft = cards.filter(link => /Is there a bus when you land\?/.test(link.textContent ?? ''));
     expect(draft).toHaveLength(1);
     expect(draft[0]).toHaveAttribute('href', '/research/airports/story');
     expect(draft[0]).toHaveTextContent(/^DraftStory/);
-    expect(screen.getByText('A stand-in line.')).toBeInTheDocument();
+    expect(screen.queryByText('A stand-in line.')).toBeNull();
+    expect(screen.queryByText(/Every Study/i)).toBeNull();
   });
 });
