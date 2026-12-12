@@ -9,7 +9,7 @@
     -84.388
   ],
   "feedUrl": "https://www.itsmarta.com/google_transit_feed/google_transit.zip",
-  "lastFeedExpiry": "20261211",
+  "lastFeedExpiry": "20270416",
   "lastFeedVersion": null,
   "region": "Georgia",
   "lastRefreshedAt": "2026-11-02",
@@ -37,16 +37,15 @@
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 563,
-      "feedExpiry": "20261211",
+      "featureCount": 570,
+      "feedExpiry": "20270416",
       "routeCount": 86,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-11"
+    "checkedAt": "2026-12-12"
   },
   "feedRefreshStatus": "current",
   "feedRefreshError": null,
@@ -54,11 +53,11 @@
   "feedRefreshRetryCount": 0,
   "lastFeedSourceKind": "configured",
   "lastFeedSourceUrl": "https://www.itsmarta.com/google_transit_feed/google_transit.zip",
-  "lastPeekedExpiry": "20261211",
+  "lastPeekedExpiry": "20270416",
   "lastServiceWeek": "b0fff886e3686353",
   "feedObtainedAt": "20260814",
-  "lastFeedStart": "20260822",
-  "lastTimetableKey": "c4e95b63810f406d",
-  "timetableChangedAt": "20260814",
+  "lastFeedStart": "20261212",
+  "lastTimetableKey": "072c7f40e1557aaa",
+  "timetableChangedAt": "20261212",
   "heldFeedStart": "20261212"
 }

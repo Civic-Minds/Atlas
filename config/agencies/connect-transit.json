@@ -8,7 +8,7 @@
     -88.99
   ],
   "feedUrl": "https://rideconnecttransit.com/gtfs",
-  "lastFeedExpiry": "20281208",
+  "lastFeedExpiry": "20281212",
   "lastFeedVersion": "Christmas Eve,ISU Spring Semester,Regular Service,Winter-Spring 2026/2027 Interim No ISU,Winter-Spring 2026/2027 No ISU",
   "lastRefreshedAt": "2026-12-08",
   "region": "Illinois",
@@ -36,16 +36,15 @@
       "validationWarnings": 0,
       "shapeAnomalies": 0,
       "routeHeadwayMismatches": 0,
-      "featureCount": 96,
-      "feedExpiry": "20281208",
-      "routeCount": 17,
+      "featureCount": 87,
+      "feedExpiry": "20281212",
+      "routeCount": 15,
       "problemShapes": 0,
       "problemShapeRoutes": 0,
       "mismatchRoutes": 0,
       "resumesOn": null
     },
-    "checkedAt": "2026-12-08",
-    "scoredAt": "2026-12-11"
+    "checkedAt": "2026-12-12"
   },
   "timezone": "America/Chicago",
   "feedRefreshStatus": "current",

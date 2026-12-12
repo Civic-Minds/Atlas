@@ -610,9 +610,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "3 lines live has are gone, with no later service in this feed (Hwy 9 and Vista Verde not in the feed; Loop not in the feed; Ski Hill Road not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 3 lines live has are gone, with no later service in this feed (Hwy 9 and Vista Verde not in the feed; Loop not in the feed; Ski Hill Road not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "cascades-east",
@@ -621,9 +622,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "3 lines live has are gone, with no later service in this feed (4 not in the feed; A not in the feed; B not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 3 lines live has are gone, with no later service in this feed (4 not in the feed; A not in the feed; B not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "coast-nh",
@@ -644,9 +646,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "output would drop sharply against live data (Sunday stopsServed 3 -> 0, Sunday departures 13 -> 0) (pass --allow-drop after review)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: drop: output would drop sharply against live data (Sunday stopsServed 3 -> 0, Sunday departures 13 -> 0) (pass --allow-drop after review)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "coralville",
@@ -667,9 +670,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "6 lines live has are gone, with no later service in this feed (395 N/MMX not in the feed; 395 North not in the feed; 395 S/MMX not in the feed; 395 South not in the feed; Purple not in the feed; Teal not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 6 lines live has are gone, with no later service in this feed (395 N/MMX not in the feed; 395 North not in the feed; 395 S/MMX not in the feed; 395 South not in the feed; Purple not in the feed; Teal not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "embark",
@@ -702,9 +706,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "3 lines live has are gone, with no later service in this feed (Boat-F6 calendar \"canonical\" ended 20270403; Boat-F7 calendar \"canonical\" ended 20270403; CR-Foxboro calendar \"canonical\" ended 20270403)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 3 lines live has are gone, with no later service in this feed (Boat-F6 calendar \"canonical\" ended 20270403; Boat-F7 calendar \"canonical\" ended 20270403; CR-Foxboro calendar \"canonical\" ended 20270403)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "metrostlouis",
@@ -713,9 +718,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "7 lines live has are gone, with no later service in this feed (1 not in the feed; 13 not in the feed; 16 not in the feed; 2 not in the feed; 4 not in the feed; 8 not in the feed; 9 not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 7 lines live has are gone, with no later service in this feed (1 not in the feed; 13 not in the feed; 16 not in the feed; 2 not in the feed; 4 not in the feed; 8 not in the feed; 9 not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "nfta",
@@ -747,9 +753,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "1 line live has is gone, with no later service in this feed (GD not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 1 line live has is gone, with no later service in this feed (GD not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "rochester-mn",
@@ -758,9 +765,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "7 of 21 lines' filter headway halves or doubles in some day and period (33%; 116 Weekday pmPeak 61->30 min, 150 Weekday pmPeak 91->30 min, 203 Weekday all 30->60 min, 204 Weekday all 30->60 min, 306 Weekday pmPeak 68->30 min, 410 Weekday all 20->60 min, ...)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: headway-shift: 7 of 21 lines' filter headway halves or doubles in some day and period (33%; 116 Weekday pmPeak 61->30 min, 150 Weekday pmPeak 91->30 min, 203 Weekday all 30->60 min, 204 Weekday all 30->60 min, 306 Weekday pmPeak 68->30 min, 410 Weekday all 20->60 min, ...)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "snowmass-village",
@@ -777,8 +785,8 @@
       "slug": "tarc",
       "check": "headway-shift",
       "firstHeld": "2026-12-08",
-      "lastHeld": "2026-12-11",
-      "runs": 3,
+      "lastHeld": "2026-12-12",
+      "runs": 4,
       "message": "6 of 11 lines' filter headway halves or doubles in some day and period (55%; 01 Weekday amPeak 64->15 min, 03 Weekday amPeak 60->15 min, 05 Weekday amPeak 60->30 min, 08 Weekday amPeak 60->30 min, 10 Weekday amPeak 30->15 min, 20 Weekday amPeak 62->30 min)",
       "outcome": "held",
       "cause": "needs Ryan: headway-shift: 6 of 11 lines' filter headway halves or doubles in some day and period (55%; 01 Weekday amPeak 64->15 min, 03 Weekday amPeak 60->15 min, 05 Weekday amPeak 60->30 min, 08 Weekday amPeak 60->30 min, 10 Weekday amPeak 30->15 min, 20 Weekday amPeak 62->30 min)",
@@ -791,9 +799,10 @@
       "lastHeld": "2026-12-11",
       "runs": 3,
       "message": "no route lines on Sunday now (Sunday 9 -> 0)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: day-lost: no route lines on Sunday now (Sunday 9 -> 0)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "uta",
@@ -811,8 +820,8 @@
       "slug": "vail-transit",
       "check": "headway-shift",
       "firstHeld": "2026-12-08",
-      "lastHeld": "2026-12-11",
-      "runs": 3,
+      "lastHeld": "2026-12-12",
+      "runs": 4,
       "message": "4 of 8 lines' filter headway halves or doubles in some day and period (50%; EV Weekday all 20->10 min, GC Weekday all 60->30 min, INT Weekday evening 10->5 min, SS Weekday evening 71->20 min)",
       "outcome": "held",
       "cause": "needs Ryan: headway-shift: 4 of 8 lines' filter headway halves or doubles in some day and period (50%; EV Weekday all 20->10 min, GC Weekday all 60->30 min, INT Weekday evening 10->5 min, SS Weekday evening 71->20 min)",
@@ -836,9 +845,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "output would drop sharply against live data (lines 16 -> 7, Weekday departures 1032 -> 229) (pass --allow-drop after review)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: drop: output would drop sharply against live data (lines 16 -> 7, Weekday departures 1032 -> 229) (pass --allow-drop after review)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "citibus",
@@ -847,9 +857,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "9 lines live has are gone, with no later service in this feed (41 not in the feed; 42 not in the feed; 44 not in the feed; 45 not in the feed; 46 not in the feed; 47 not in the feed; 48 not in the feed; 49 not in the feed; 50 not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 9 lines live has are gone, with no later service in this feed (41 not in the feed; 42 not in the feed; 44 not in the feed; 45 not in the feed; 46 not in the feed; 47 not in the feed; 48 not in the feed; 49 not in the feed; 50 not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "fort-mcmurray",
@@ -880,9 +891,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "output would drop sharply against live data (Sunday stopsServed 2055 -> 1582, Weekday stopsServed 2241 -> 1781) (pass --allow-drop after review)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: drop: output would drop sharply against live data (Sunday stopsServed 2055 -> 1582, Weekday stopsServed 2241 -> 1781) (pass --allow-drop after review)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "nashvillemta",
@@ -891,16 +903,17 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "loses Commuter Rail (live Bus, Commuter Rail; new Bus)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: mode-lost: loses Commuter Rail (live Bus, Commuter Rail; new Bus)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "ncsu-wolfline",
       "check": "headway-shift",
       "firstHeld": "2026-12-11",
-      "lastHeld": "2026-12-11",
-      "runs": 2,
+      "lastHeld": "2026-12-12",
+      "runs": 3,
       "message": "5 of 7 lines' filter headway halves or doubles in some day and period (71%; 20 Weekday all 13->26 min, 30 Weekday pmPeak 8->30 min, 42 Weekday evening 25->71 min, 43 Weekday all 14->28 min, 52 Weekday all 18->36 min)",
       "outcome": "held",
       "cause": "needs Ryan: headway-shift: 5 of 7 lines' filter headway halves or doubles in some day and period (71%; 20 Weekday all 13->26 min, 30 Weekday pmPeak 8->30 min, 42 Weekday evening 25->71 min, 43 Weekday all 14->28 min, 52 Weekday all 18->36 min)",
@@ -913,9 +926,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "1 line live has is gone, with no later service in this feed (WG not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 1 line live has is gone, with no later service in this feed (WG not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "waco",
@@ -924,9 +938,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "3 lines live has are gone, with no later service in this feed (TL-58 not in the feed; TL-59 not in the feed; TL-60 not in the feed)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: line-lost: 3 lines live has are gone, with no later service in this feed (TL-58 not in the feed; TL-59 not in the feed; TL-60 not in the feed)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     },
     {
       "slug": "wsf",
@@ -935,9 +950,10 @@
       "lastHeld": "2026-12-11",
       "runs": 2,
       "message": "output would drop sharply against live data (stops 17 -> 7, lines 37 -> 22, Saturday stopsServed 17 -> 7, Sunday stopsServed 17 -> 7, Weekday stopsServed 17 -> 7, Saturday departures 508 -> 149, Sunday departures 492 -> 138, Weekday departures 517 -> 149) (pass --allow-drop after review)",
-      "outcome": "held",
+      "outcome": "cleared",
       "cause": "needs Ryan: drop: output would drop sharply against live data (stops 17 -> 7, lines 37 -> 22, Saturday stopsServed 17 -> 7, Sunday stopsServed 17 -> 7, Weekday stopsServed 17 -> 7, Saturday departures 508 -> 149, Sunday departures 492 -> 138, Weekday departures 517 -> 149) (pass --allow-drop after review)",
-      "sort": "ryan"
+      "sort": "ryan",
+      "outcomeOn": "2026-12-12"
     }
   ]
 }
