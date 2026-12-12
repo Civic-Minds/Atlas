@@ -111,6 +111,7 @@ scripts/__tests__/siteOrigins-4864.test.ts
 scripts/__tests__/studioDrift.test.ts
 scripts/__tests__/studioLiveRun.test.ts
 scripts/__tests__/workerCheckWorkflow.test.ts
+scripts/__tests__/workflowsCheckOutAtlasInternal-4572.test.ts
 scripts/audit/audit-live-state.test.ts
 scripts/audit/find-expired-feed-links.test.ts
 scripts/audit/lineGuardLogic.test.ts
