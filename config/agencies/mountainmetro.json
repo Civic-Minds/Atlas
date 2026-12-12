@@ -6,7 +6,7 @@
     38.845,
     -104.7974
   ],
-  "feedUrl": "https://coloradosprings.gov/document/googletransit.zip",
+  "feedUrl": "https://data.trilliumtransit.com/gtfs/coloradosprings-co-us/coloradosprings-co-us--flex-v2.zip",
   "lastFeedExpiry": "20261024",
   "lastFeedVersion": "2026 (1) Spring_20260422",
   "region": "Colorado",
