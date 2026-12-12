@@ -15,7 +15,7 @@ import { feedDown } from './v2.js';
 
 // --- v3: the dashboard analysis over the last DAYS service dates ---
 // #1858: a service day the archive has not reached yet (cars out before 4 a.m. on its first trips) is not a window day.
-const lastServiceDate = serviceDateOf(snapshotTimes[snapshotTimes.length - 1]);
+export const lastServiceDate = serviceDateOf(snapshotTimes[snapshotTimes.length - 1]);
 /** Every service date reached (CIV-5181: the weeks read these too, so no route's week runs into a day not reached yet). */
 export const reachedDates = serviceDatesReached(runDelays.map(r => r.date), lastServiceDate, scheduleKeyForDate);
 export const windowDates = reachedDates.slice(-DAYS);

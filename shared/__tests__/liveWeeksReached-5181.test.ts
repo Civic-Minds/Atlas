@@ -28,4 +28,21 @@ describe('every route reads the same weeks (CIV-5181)', () => {
     expect(lastWeek.dates).toEqual(days('2026-11-27', 7));
     expect(thisWeek.dates.filter(d => lastWeek.dates.includes(d))).toEqual([]);
   });
+
+  it('keeps a route with a missing day inside the same 7 calendar days, and so the network week', () => {
+    const reached = archive.filter(d => d !== '2026-12-07');
+    const gap = weekSplit(reached, health, '2026-12-10');
+    expect(gap.thisWeek).toEqual(days('2026-12-04', 7).filter(d => d !== '2026-12-07'));
+    expect(gap.lastWeek).toEqual(days('2026-11-27', 7));
+    // A route that didn't run on the last day still starts its week on Dec 4, not a day earlier.
+    expect(weekSplit(archive.filter(d => d !== '2026-12-10'), health, '2026-12-10').thisWeek[0]).toBe('2026-12-04');
+    const full = weekSplit(archive, health, '2026-12-10');
+    expect(combineWeeks([week(full.thisWeek), week(gap.thisWeek)], '2026-12-10').dates).toEqual(days('2026-12-04', 7));
+  });
+
+  it('never joins weeks into more than 7 days: a week reaching back past the last day\'s 7 is cut to them', () => {
+    // An older route file whose week reached back a day to make up a missing one.
+    const stretched = week(['2026-12-03', ...days('2026-12-04', 7).filter(d => d !== '2026-12-07')]);
+    expect(combineWeeks([week(days('2026-12-04', 7)), stretched], '2026-12-10').dates).toEqual(days('2026-12-04', 7));
+  });
 });

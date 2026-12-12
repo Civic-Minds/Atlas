@@ -141,12 +141,24 @@ export function serviceDatesReached(runDates: Iterable<string>, lastServiceDate:
   return [...new Set(runDates)].filter(d => hasSchedule(d) && d <= lastServiceDate).sort();
 }
 
-/** The last two weeks of dates (this week = the newest 7, last week = the 7 before), with their healthy days. */
-export function weekSplit(dates: readonly string[], health: readonly DayHealth[]): { thisWeek: string[]; lastWeek: string[]; thisHealthy: string[]; lastHealthy: string[] } {
-  const sorted = [...dates].sort();
-  // The rolling window ("Rolling 7 days only") and the one before it, so the week comparison and every figure use one length.
-  const thisWeek = sorted.slice(-LIVE_WINDOW_DAYS);
-  const lastWeek = sorted.slice(-2 * LIVE_WINDOW_DAYS, -LIVE_WINDOW_DAYS);
+/** The LIVE_WINDOW_DAYS calendar days ending on `lastDay` (YYYY-MM-DD), oldest first (CIV-5181). */
+export function weekEndingOn(lastDay: string): string[] {
+  return Array.from({ length: LIVE_WINDOW_DAYS }, (_, i) => daysAfter(lastDay, i - (LIVE_WINDOW_DAYS - 1)));
+}
+
+/** The date `n` days after `day` (negative: before), both YYYY-MM-DD. */
+export const daysAfter = (day: string, n: number): string => new Date(Date.parse(`${day}T12:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+
+/**
+ * The last two weeks of dates with their healthy days: this week = the 7 calendar days ending on `lastDay` (the last service
+ * day the recordings reached, the same for every route), last week = the 7 before. A day a route has no runs is simply
+ * missing from its week, never replaced by an older one (CIV-5181), so every route's weeks are the same calendar days.
+ */
+export function weekSplit(dates: readonly string[], health: readonly DayHealth[], lastDay: string | undefined = [...dates].sort().at(-1)): { thisWeek: string[]; lastWeek: string[]; thisHealthy: string[]; lastHealthy: string[] } {
+  const has = new Set(dates);
+  const thisDays = lastDay ? weekEndingOn(lastDay) : [];
+  const thisWeek = thisDays.filter(d => has.has(d));
+  const lastWeek = lastDay ? weekEndingOn(daysAfter(lastDay, -LIVE_WINDOW_DAYS)).filter(d => has.has(d)) : [];
   const ok = new Set(health.filter(h => h.healthy).map(h => h.date));
   return { thisWeek, lastWeek, thisHealthy: thisWeek.filter(d => ok.has(d)), lastHealthy: lastWeek.filter(d => ok.has(d)) };
 }
