@@ -687,6 +687,9 @@ jobs:
           ref: ${{ inputs.ref || 'main' }}
 
       # Publishing rebuilds the live map, so it only ever builds the code that is on main.
+      - uses: ./.github/actions/atlas-internal
+        with:
+          token: ${{ secrets.ATLAS_INTERNAL_READ_TOKEN }}
       - name: Build main only
         run: |
           git fetch --no-tags --depth=1 origin main
