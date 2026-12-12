@@ -27,6 +27,26 @@ export interface GateCall {
 
 export interface GatePin { id: string; ok: boolean; text: string }
 
+/**
+ * CIV-5200: one file per pin (pins/<id>.txt: an "ok: true|false" line, then the answer's text as the tool gave it), so two
+ * branches that move different answers, or different lines of one answer, merge on their own. Overlapping edits to the
+ * same lines still conflict; take either side and rerun npm run mcp-gate:update, and CI's gate checks the result.
+ */
+export const PINS_DIR = 'pins';
+
+export function formatPin(pin: GatePin): string {
+  return `ok: ${pin.ok}\n${pin.text}\n`;
+}
+
+export function parsePin(id: string, body: string): GatePin {
+  const m = /^ok: (true|false)\n([\s\S]*)\n$/.exec(body);
+  if (!m) throw new Error(`Pin ${id} isn't in the gate's format (an "ok: true|false" line, then the answer): rerun npm run mcp-gate:update.`);
+  return { id, ok: m[1] === 'true', text: m[2] };
+}
+
+/** The pin file names a folder holds, as ids (the .txt files only). */
+export const pinIds = (names: readonly string[]): string[] => names.filter(n => n.endsWith('.txt')).map(n => n.slice(0, -4));
+
 export interface GateDiff {
   changed: Array<{ id: string; before: GatePin; after: GatePin }>;
   added: GatePin[];
