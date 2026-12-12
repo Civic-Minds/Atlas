@@ -157,6 +157,20 @@ export const TOOLS = TOOL_LIST.map(t => ({ ...t, description: `${t.description} 
 export const SERVER_VERSION = '0.33.8';
 
 /**
+ * CIV-5152: the version a server reports, stamped with the commit it runs ("0.33.8+1a2b3c4"), so a test round's record
+ * proves which code answered. The hosted MCP's commit is the one the daily deploy shipped (BUILD_SHA); the Mac MCP's is its
+ * checkout's HEAD (CIV-3259). With no commit, the bare version.
+ */
+export function stampedVersion(sha: string | null | undefined): string {
+  return sha ? `${SERVER_VERSION}+${sha.slice(0, 7)}` : SERVER_VERSION;
+}
+
+/** A stamped version's release part ("0.33.8+1a2b3c4" -> "0.33.8"), the part the TEST-LOG version rule counts by. */
+export function releaseOf(version: string): string {
+  return version.split('+')[0];
+}
+
+/**
  * How to answer with these tools, sent to every assistant at the start (MCP initialize instructions). Gemini's run of
  * the final round (2026-11-17) gave reasons and figures from memory as if they were Atlas's, and tried the shell when a
  * tool had no answer.

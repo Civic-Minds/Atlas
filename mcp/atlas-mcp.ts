@@ -95,7 +95,7 @@ const handlers: Record<string, (args: Args) => unknown | Promise<unknown>> = ser
 // whether it runs the same MCP code as the hosted one. Never blocks start-up.
 const { localBuild, hostedBuild, compareBuilds, versionLine } = await import('./versionCheck');
 const macBuild = localBuild();
-const macVersion = macBuild ? `${tools.SERVER_VERSION}+${macBuild.slice(0, 7)}` : tools.SERVER_VERSION;
+const macVersion = tools.stampedVersion(macBuild);
 void hostedBuild().then(h => console.error(`${MCP_PRODUCT_NAME} (Mac): ${versionLine(compareBuilds(macBuild, h))}`)).catch(() => {});
 
 function reply(id: unknown, result: unknown) { process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id, result }) + '\n'); }
