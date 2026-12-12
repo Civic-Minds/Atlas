@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ShapeProperties } from '../../../../../shared/cardTypes';
 import { normalizeRouteFilterFeatures, evaluateMapFilter, routeFilterTileProps } from '../../../../../shared/routeHeadwayFilter';
 import { buildTileHeadwayFilterClause } from '../../../../../shared/tileFilterExprs';
+import { buildRouteTileFilter } from '../../../../../shared/routeTileFilter';
 import { PART_PERIOD_LINE_OPACITY_BY_ZOOM, partPeriodLineFilter } from '../routeStyle';
 import { MAP_ZOOM_HEADWAY_STEPS, NO_HEADWAY_LIMIT } from '../../../../../shared/rules/limits';
 import cta35 from '../../../../../shared/__tests__/fixtures/cta-35-weekday.json';
@@ -25,8 +26,19 @@ describe('the faded part-period layer (CIV-4269)', () => {
     const all = buildTileHeadwayFilterClause('late', Infinity);
     for (const line of marked) {
       const tile = routeFilterTileProps({ ...line });
-      expect(evaluateMapFilter(partPeriodLineFilter('late', all), tile)).toBe(true);
-      expect(evaluateMapFilter(partPeriodLineFilter('late', buildTileHeadwayFilterClause('late', 60)), tile)).toBe(false);
+      expect(evaluateMapFilter(partPeriodLineFilter('late', all, Infinity), tile)).toBe(true);
+      expect(evaluateMapFilter(partPeriodLineFilter('late', buildTileHeadwayFilterClause('late', 60), 60), tile)).toBe(false);
+    }
+  });
+
+  it('passes the full route filter the map builds (agency, day, hide settings) with Frequency on All, not the main layers', () => {
+    const marked = tileLines().filter(l => l.partPeriodLineByPeriod?.late);
+    const filter = (maxHeadway: number) => buildRouteTileFilter({ agencies: new Set(['cta']), day: 'Weekday', period: 'late', maxHeadway, hideSpan: false, hideLimitedService: false, modes: new Set<number>() });
+    for (const line of marked) {
+      const tile = { ...routeFilterTileProps({ ...line }), agencySlug: 'cta', day: 'Weekday' };
+      expect(evaluateMapFilter(filter(Infinity), tile)).toBe(false);
+      expect(evaluateMapFilter(partPeriodLineFilter('late', filter(Infinity), Infinity), tile)).toBe(true);
+      expect(evaluateMapFilter(partPeriodLineFilter('late', filter(30), 30), tile)).toBe(false);
     }
   });
 
@@ -34,9 +46,9 @@ describe('the faded part-period layer (CIV-4269)', () => {
     const all = buildTileHeadwayFilterClause('evening', Infinity);
     for (const line of tileLines()) {
       const tile = routeFilterTileProps({ ...line });
-      expect(evaluateMapFilter(partPeriodLineFilter('evening', all), tile)).toBe(false);
-      expect(evaluateMapFilter(partPeriodLineFilter('overnight', null), tile)).toBe(false);
-      expect(evaluateMapFilter(partPeriodLineFilter('all', null), tile)).toBe(false);
+      expect(evaluateMapFilter(partPeriodLineFilter('evening', all, Infinity), tile)).toBe(false);
+      expect(evaluateMapFilter(partPeriodLineFilter('overnight', null, Infinity), tile)).toBe(false);
+      expect(evaluateMapFilter(partPeriodLineFilter('all', null, Infinity), tile)).toBe(false);
     }
   });
 

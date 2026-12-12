@@ -104,9 +104,10 @@ describe('CIV-4269: a card row with start/stop words the map has no colour for i
     expect(reading!.value.shownHeadway).toBe(21);
     expect(reading!.feature.partPeriodLineByPeriod?.late).toBe(true);
     expect(routeFilterColourHeadway({ ...reading!.feature }, 'late')).toBeNull();
-    // The tiles carry it as ppl_late, and with Frequency on All the map's route filter keeps the line.
+    // The tiles carry it as ppl_late. The frequency filter (and so the route lists) is unchanged: it still leaves the line
+    // out; only the faded layer draws it (partPeriodLines.test.ts).
     expect(routeFilterTileProps({ ...reading!.feature }).ppl_late).toBe(true);
-    expect(featurePassesHeadwayFilter({ ...reading!.feature }, 'late', Infinity)).toBe(true);
+    expect(featurePassesHeadwayFilter({ ...reading!.feature }, 'late', Infinity)).toBe(false);
   });
 
   it('a line the map already colours gets no mark (CTA 35 weekday evening keeps its colour)', () => {

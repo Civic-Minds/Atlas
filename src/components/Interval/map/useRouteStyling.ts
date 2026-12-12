@@ -277,7 +277,7 @@ export function useRouteStyling(
     if (hasRoutes) map.setFilter('routes-layer', routeFilter as any);
     // CIV-4269: the faded part-period lines, from the same route filter; hidden while a route is picked so only it stands out.
     if (map.getLayer(PART_PERIOD_ROUTES_LAYER)) {
-      map.setFilter(PART_PERIOD_ROUTES_LAYER, partPeriodLineFilter(period, routeFilter) as any);
+      map.setFilter(PART_PERIOD_ROUTES_LAYER, partPeriodLineFilter(period, routeFilter, maxHeadway) as any);
       map.setPaintProperty(PART_PERIOD_ROUTES_LAYER, 'line-opacity', (fadeMatch ? 0 : PART_PERIOD_LINE_OPACITY_BY_ZOOM) as any);
     }
     // Local (non-tile) routes: Live's route allowlist as a layer filter, so switching modes never
