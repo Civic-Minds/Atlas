@@ -19,6 +19,73 @@ ok: true
  "fail": 21,
  "routesOnDay": 26,
  "notRunningInSpan": 1,
+ "missesByPartOfDay": {
+  "AM peak": {
+   "count": 14,
+   "routes": [
+    "2",
+    "6",
+    "7",
+    "11",
+    "12",
+    "13",
+    "15",
+    "16",
+    "19",
+    "19A",
+    "22",
+    "32",
+    "501",
+    "702"
+   ]
+  },
+  "Midday": {
+   "count": 4,
+   "routes": [
+    "2",
+    "11",
+    "13",
+    "19A"
+   ]
+  },
+  "PM peak": {
+   "count": 7,
+   "routes": [
+    "2",
+    "11",
+    "12",
+    "13",
+    "19",
+    "19A",
+    "801"
+   ]
+  },
+  "Evening": {
+   "count": 18,
+   "routes": [
+    "2",
+    "4",
+    "6",
+    "7",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "19",
+    "19A",
+    "22",
+    "31",
+    "32",
+    "801",
+    "802"
+   ]
+  }
+ },
+ "chosenNote": "These routes are every route the agency runs that day. When the question names some of them (a brand, a street, a list), say which routes you kept and how you picked them, by their names here.",
+ "ownCountNote": "A count of rows here, or a row's place among them, is yours unless a field gives it: count each row before you say it, and say \"by my count\".",
  "totalsNote": "4 pass and 21 fail, 25 routes running in these periods; 1 of the 26 routes on this day have no service in them and are not counted. Pass plus fail is the routes running.",
  "periodsNote": "Tested against every 30 min or better in these Atlas periods, which stand for the clock span 6 AM–12 AM: AM peak (6–9 AM), Midday (9 AM–3 PM), PM peak (3–7 PM), Evening (7–11 PM). A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it. A period whose typical wait passes can still fail when its service runs less often for part of it (shown \"until\" a time): the map's filter leaves it out, and its why says so. On top of that, each route's first and last waits count here (for a frequency the map doesn't grade, or at the span's own edges), so a route listed as \"Last wait\" or \"First wait\" fails here though routes_at_frequency lists it as meeting. The routes running are counted the same way in both.",
  "partlyCoveredPeriodsNote": "Late (11 PM–2 AM) is only partly inside the span: its frequency there isn't graded, but the wait to the span's edge is checked.",
@@ -31,7 +98,7 @@ ok: true
    "route": "1",
    "name": "1 — Montreal St - St Lawrence College",
    "why": [
-    "Last wait: 60 min from the last trip (11 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 60 min from the last trip to start before 12 AM (11 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "5:30 AM",
    "last": "11 PM",
@@ -47,7 +114,7 @@ ok: true
     "Evening: every 57 min (every 57 min), not every 30 min or better"
    ],
    "first": "4:42 AM",
-   "last": "11 PM",
+   "last": "11:54 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -55,7 +122,7 @@ ok: true
    "name": "4 — Downtown - Cataraqui Centre",
    "why": [
     "Evening: every 64 min (Irregular), not every 30 min or better",
-    "Last wait: 105 min from the last trip (10:15 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 105 min from the last trip to start before 12 AM (10:15 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "6:15 AM",
    "last": "10:15 PM",
@@ -68,7 +135,7 @@ ok: true
    "why": [
     "AM peak: every 30 min typical wait is within every 30 min, but the map's filter leaves it out because some waits in the period run longer (every 30 min from 6:45 AM); the filter keeps it only at every 60 min or better. This period fails by the map's rule, not by its typical wait",
     "Evening: every 60 min (every 60 min), not every 30 min or better",
-    "Last wait: 60 min from the last trip (11 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 60 min from the last trip to start before 12 AM (11 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "6:10 AM",
    "last": "11 PM",
@@ -91,7 +158,7 @@ ok: true
    "name": "10 — Amherstview - Cataraqui Centre",
    "why": [
     "Evening: every 60 min (every 60 min), not every 30 min or better",
-    "Last wait: 90 min from the last trip (10:30 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 90 min from the last trip to start before 12 AM (10:30 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "5:30 AM",
    "last": "10:30 PM",
@@ -107,7 +174,7 @@ ok: true
     "Evening: every 110 min (Irregular), not every 30 min or better"
    ],
    "first": "6:45 AM",
-   "last": "9:05 PM",
+   "last": "9:40 PM",
    "startsAfterSpanOpens": true,
    "endsBeforeSpanCloses": true
   },
@@ -156,7 +223,7 @@ ok: true
     "Evening: every 60 min (every 30 min until 8:58 PM, then every 60 min), not every 30 min or better"
    ],
    "first": "6:25 AM",
-   "last": "10:21 PM",
+   "last": "10:30 PM",
    "startsAfterSpanOpens": true,
    "endsBeforeSpanCloses": true
   },
@@ -166,10 +233,10 @@ ok: true
    "why": [
     "AM peak: every 33 min (every 33 min), not every 30 min or better",
     "Evening: every 30 min typical wait is within every 30 min, but the map's filter leaves it out because some waits in the period run longer (every 30 min until 10:04 PM); the filter keeps it only at every 60 min or better. This period fails by the map's rule, not by its typical wait",
-    "Last wait: 105 min from the last trip (10:15 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 105 min from the last trip to start before 12 AM (10:15 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "5:47 AM",
-   "last": "9:43 PM",
+   "last": "10:15 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -193,7 +260,7 @@ ok: true
     "Midday: no regular frequency (no service), so it does not meet every 30 min",
     "PM peak: every 71 min (Irregular), not every 30 min or better",
     "Evening: no regular frequency (some trips (2), but no regular frequency), so it does not meet every 30 min",
-    "Last wait: 232 min from the last trip (8:08 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 232 min from the last trip to start before 12 AM (8:08 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "6 AM",
    "last": "8:08 PM",
@@ -229,7 +296,7 @@ ok: true
     "Evening: every 60 min (every 60 min), not every 30 min or better"
    ],
    "first": "4:29 AM",
-   "last": "10:15 PM",
+   "last": "11:10 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -249,7 +316,7 @@ ok: true
     "AM peak: every 31 min (every 16–31 min), not every 30 min or better"
    ],
    "first": "6:05 AM",
-   "last": "11:35 PM",
+   "last": "11:40 PM",
    "startsAfterSpanOpens": true,
    "endsBeforeSpanCloses": true
   },
@@ -259,7 +326,7 @@ ok: true
    "why": [
     "PM peak: every 39 min (every 20–39 min), not every 30 min or better",
     "Evening: no regular frequency (some trips (3), but no regular frequency), so it does not meet every 30 min",
-    "Last wait: 225 min from the last trip (8:15 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 225 min from the last trip to start before 12 AM (8:15 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "5:50 AM",
    "last": "8:15 PM",
@@ -270,7 +337,7 @@ ok: true
    "name": "802 — Express - Downtown - Montreal St Park & Ride",
    "why": [
     "Evening: every 89 min (Irregular), not every 30 min or better",
-    "Last wait: 155 min from the last trip (9:25 PM) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
+    "Last wait: 155 min from the last trip to start before 12 AM (9:25 PM, either direction) to 12 AM, the end of the span, which breaks every 30 min or better under Atlas's first- and last-wait rule"
    ],
    "first": "6:05 AM",
    "last": "9:25 PM",

@@ -158,7 +158,9 @@ export const MCP_DOCS = {
     partial: (which: 'hosted' | 'local') => (which === 'hosted' ? 'Only this Mac’s local calls are counted, as the hosted log couldn’t load.' : 'Only the hosted server’s calls are counted, as this Mac has no local log yet.'),
     /** Ryan ("What is t", picked 1): the row for apps with only one or two calls. */
     otherApps: 'Other',
-    app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate', average: 'Average time', slowest: 'Slowest',
+    app: 'App', tool: 'Tool', calls: 'Calls', errors: 'Errors', errorRate: 'Error rate',
+    // CIV-5198 (#1523): calls answered with "no such agency, route or stop", kept out of the errors (internal page; wording pending Ryan through CIV-5199).
+    badInput: 'No match', average: 'Average time', slowest: 'Slowest',
     unknownApp: 'Before app tracking',
     // CIV-4622 (Ryan: "here we can put a friendly name"): Ryan's example label. Not asked for: this word.
     checksApp: 'Atlas checks',

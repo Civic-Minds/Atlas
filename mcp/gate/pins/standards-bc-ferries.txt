@@ -14,6 +14,56 @@ ok: true
  "fail": 18,
  "routesOnDay": 23,
  "notRunningInSpan": 5,
+ "missesByPartOfDay": {
+  "Midday": {
+   "count": 18,
+   "routes": [
+    "Alliford Bay - Skidegate (Moresby Island-Graham Island)",
+    "Bowen Island - Vancouver (Snug Cove-Horseshoe Bay)",
+    "Brentwood Bay - Mill Bay (Saanich Peninsula - Vancouver Island)",
+    "Campbell River - Quadra Island (Quathiaski Cove)",
+    "Denman Island - Hornby Island (Gravelly Bay-Shingle Spit)",
+    "Langdale to Gambier Island & Keats Island",
+    "Nanaimo Harbour - Gabriola Island (Vancouver Island - Descanso Bay)",
+    "Port McNeill - Alert Bay - Sointula (Vancouver Island-Cormorant Island-Malcolm Island)",
+    "Powell River - Texada Island (Westview-Blubber Bay)",
+    "Quadra Island - Cortes Island (Heriot Bay-Whaletown)",
+    "Salt Spring Island - Victoria (Fulford Harbour - Swartz Bay)",
+    "Salt Spring Island (Vesuvius Bay - Crofton)",
+    "Sechelt - Powell River (Earls Cove-Saltery Bay)",
+    "Vancouver - Nanaimo (Tsawwassen-Duke Point)",
+    "Vancouver - Victoria (Tsawwassen-Swartz Bay)",
+    "Vancouver Island - Denman Island (Buckley Bay - Denman West)",
+    "West Van - Sunshine Coast (Horseshoe Bay-Langdale)",
+    "West Vancouver - Nanaimo (Horseshoe Bay-Departure Bay)"
+   ]
+  },
+  "Evening": {
+   "count": 18,
+   "routes": [
+    "Alliford Bay - Skidegate (Moresby Island-Graham Island)",
+    "Bowen Island - Vancouver (Snug Cove-Horseshoe Bay)",
+    "Brentwood Bay - Mill Bay (Saanich Peninsula - Vancouver Island)",
+    "Campbell River - Quadra Island (Quathiaski Cove)",
+    "Denman Island - Hornby Island (Gravelly Bay-Shingle Spit)",
+    "Langdale to Gambier Island & Keats Island",
+    "Nanaimo Harbour - Gabriola Island (Vancouver Island - Descanso Bay)",
+    "Port McNeill - Alert Bay - Sointula (Vancouver Island-Cormorant Island-Malcolm Island)",
+    "Powell River - Texada Island (Westview-Blubber Bay)",
+    "Quadra Island - Cortes Island (Heriot Bay-Whaletown)",
+    "Salt Spring Island - Victoria (Fulford Harbour - Swartz Bay)",
+    "Salt Spring Island (Vesuvius Bay - Crofton)",
+    "Sechelt - Powell River (Earls Cove-Saltery Bay)",
+    "Vancouver - Nanaimo (Tsawwassen-Duke Point)",
+    "Vancouver - Victoria (Tsawwassen-Swartz Bay)",
+    "Vancouver Island - Denman Island (Buckley Bay - Denman West)",
+    "West Van - Sunshine Coast (Horseshoe Bay-Langdale)",
+    "West Vancouver - Nanaimo (Horseshoe Bay-Departure Bay)"
+   ]
+  }
+ },
+ "chosenNote": "These routes are every route the agency runs that day. When the question names some of them (a brand, a street, a list), say which routes you kept and how you picked them, by their names here.",
+ "ownCountNote": "A count of rows here, or a row's place among them, is yours unless a field gives it: count each row before you say it, and say \"by my count\".",
  "totalsNote": "0 pass and 18 fail, 18 routes running in these periods; 5 of the 23 routes on this day have no service in them and are not counted. Pass plus fail is the routes running.",
  "periodsNote": "Tested against every 15 min or better in these Atlas periods, which stand for the span of the periods asked for: Midday (9 AM–3 PM), Evening (7–11 PM). A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it. A period whose typical wait passes can still fail when its service runs less often for part of it (shown \"until\" a time): the map's filter leaves it out, and its why says so. Each period passes or fails exactly as routes_at_frequency reads it, and the routes running are counted the same way.",
  "edgeNote": "The span is the hours of the periods asked for. Each period counts its first and last waits under Atlas's rule (a service edge gets one allowance), as in routes_at_frequency. A route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses, for information.",
@@ -104,8 +154,7 @@ ok: true
     "Evening: every 135 min (Irregular), not every 15 min or better"
    ],
    "first": "7:10 AM",
-   "last": "10:35 PM",
-   "endsBeforeSpanCloses": true
+   "last": "11:10 PM"
   },
   {
    "route": "Powell River - Texada Island (Westview-Blubber Bay)",
@@ -246,7 +295,6 @@ ok: true
   "Campbell River - Quadra Island (Quathiaski Cove)",
   "Denman Island - Hornby Island (Gravelly Bay-Shingle Spit)",
   "Langdale to Gambier Island & Keats Island",
-  "Port McNeill - Alert Bay - Sointula (Vancouver Island-Cormorant Island-Malcolm Island)",
   "Powell River - Texada Island (Westview-Blubber Bay)",
   "Quadra Island - Cortes Island (Heriot Bay-Whaletown)",
   "Salt Spring Island - Victoria (Fulford Harbour - Swartz Bay)",

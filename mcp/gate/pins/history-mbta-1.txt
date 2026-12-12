@@ -127,7 +127,7 @@ ok: true
    "Late": "every 14 min"
   },
   {
-   "schedule": "Sep 2026",
+   "schedule": "Sep 2026 (read the older way; see olderReading)",
    "AM peak": "every 9 min",
    "Midday": "every 12 min",
    "PM peak": "every 9 min",

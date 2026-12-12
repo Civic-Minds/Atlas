@@ -6,6 +6,7 @@
 
 /** The MCP protocol versions the servers answer to, newest first; a client asking for another gets the newest. */
 import { MCP_SERVER_TITLE } from '../shared/pageNames';
+import { isInputError } from '../shared/mcpInputError';
 
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
@@ -23,14 +24,15 @@ export function toolText(value: unknown): string {
   return JSON.stringify(value, null, 1);
 }
 
-export interface ToolCallOutcome { ok: boolean; text: string }
+/** badInput: an error that answers the call's input (McpInputError), logged apart from failures (CIV-5198). */
+export interface ToolCallOutcome { ok: boolean; text: string; badInput?: boolean }
 
 /** Runs a tool and gives its text, or its error's message as the text (an error the assistant can tell the person). */
 export async function runTool(handler: (args: Record<string, unknown>) => unknown | Promise<unknown>, args: Record<string, unknown>): Promise<ToolCallOutcome> {
   try {
     return { ok: true, text: toolText(await handler(args)) };
   } catch (e) {
-    return { ok: false, text: e instanceof Error ? e.message : String(e) };
+    return { ok: false, text: e instanceof Error ? e.message : String(e), ...(isInputError(e) ? { badInput: true } : {}) };
   }
 }
 

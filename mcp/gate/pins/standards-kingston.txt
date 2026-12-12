@@ -14,6 +14,68 @@ ok: true
  "fail": 24,
  "routesOnDay": 26,
  "notRunningInSpan": 2,
+ "missesByPartOfDay": {
+  "Midday": {
+   "count": 24,
+   "routes": [
+    "1",
+    "2",
+    "4",
+    "6",
+    "7",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "19",
+    "22",
+    "31",
+    "32",
+    "501",
+    "502",
+    "601",
+    "602",
+    "701",
+    "702",
+    "801",
+    "802"
+   ]
+  },
+  "Evening": {
+   "count": 24,
+   "routes": [
+    "1",
+    "2",
+    "4",
+    "6",
+    "7",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "19",
+    "22",
+    "31",
+    "32",
+    "501",
+    "502",
+    "601",
+    "602",
+    "701",
+    "702",
+    "801",
+    "802"
+   ]
+  }
+ },
+ "chosenNote": "These routes are every route the agency runs that day. When the question names some of them (a brand, a street, a list), say which routes you kept and how you picked them, by their names here.",
+ "ownCountNote": "A count of rows here, or a row's place among them, is yours unless a field gives it: count each row before you say it, and say \"by my count\".",
  "totalsNote": "0 pass and 24 fail, 24 routes running in these periods; 2 of the 26 routes on this day have no service in them and are not counted. Pass plus fail is the routes running.",
  "periodsNote": "Tested against every 15 min or better in these Atlas periods, which stand for the span of the periods asked for: Midday (9 AM–3 PM), Evening (7–11 PM). A route passes only if every one of them passes, by the same figure the map grades (the typical wait on the route's slower direction, with the wait to the period's edge counted where service starts or stops partway), as routes_at_frequency reads it. A period whose typical wait passes can still fail when its service runs less often for part of it (shown \"until\" a time): the map's filter leaves it out, and its why says so. Each period passes or fails exactly as routes_at_frequency reads it, and the routes running are counted the same way.",
  "edgeNote": "The span is the hours of the periods asked for. Each period counts its first and last waits under Atlas's rule (a service edge gets one allowance), as in routes_at_frequency. A route whose first trip is after the span opens or whose last is before it closes is named under startsAfterSpanOpens or endsBeforeSpanCloses, for information.",
@@ -39,7 +101,7 @@ ok: true
     "Evening: every 57 min (every 57 min), not every 15 min or better"
    ],
    "first": "4:42 AM",
-   "last": "11 PM"
+   "last": "11:54 PM"
   },
   {
    "route": "4",
@@ -91,7 +153,7 @@ ok: true
     "Evening: every 110 min (Irregular), not every 15 min or better"
    ],
    "first": "6:45 AM",
-   "last": "9:05 PM",
+   "last": "9:40 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -135,7 +197,7 @@ ok: true
     "Evening: every 60 min (every 30 min until 8:58 PM, then every 60 min), not every 15 min or better"
    ],
    "first": "6:25 AM",
-   "last": "10:21 PM",
+   "last": "10:30 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -146,7 +208,7 @@ ok: true
     "Evening: every 30 min (every 30 min until 10:04 PM), not every 15 min or better"
    ],
    "first": "5:47 AM",
-   "last": "9:43 PM",
+   "last": "10:15 PM",
    "endsBeforeSpanCloses": true
   },
   {
@@ -187,8 +249,7 @@ ok: true
     "Evening: every 60 min (every 60 min), not every 15 min or better"
    ],
    "first": "4:29 AM",
-   "last": "10:15 PM",
-   "endsBeforeSpanCloses": true
+   "last": "11:10 PM"
   },
   {
    "route": "501",
@@ -249,7 +310,7 @@ ok: true
     "Evening: every 30 min (every 15–30 min), not every 15 min or better"
    ],
    "first": "6:05 AM",
-   "last": "11:35 PM"
+   "last": "11:40 PM"
   },
   {
    "route": "801",
@@ -312,7 +373,6 @@ ok: true
   "14",
   "15",
   "16",
-  "32",
   "601",
   "801",
   "802"

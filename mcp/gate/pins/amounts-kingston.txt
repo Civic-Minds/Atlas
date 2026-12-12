@@ -32,7 +32,7 @@ ok: true
    "trips": 35,
    "tripHours": 31.9,
    "first": "4:42 AM",
-   "last": "11 PM"
+   "last": "11:54 PM"
   },
   {
    "route": "4",
@@ -77,7 +77,7 @@ ok: true
    "trips": 32,
    "tripHours": 21.3,
    "first": "6:45 AM",
-   "last": "9:05 PM"
+   "last": "9:40 PM"
   },
   {
    "route": "12",
@@ -113,7 +113,7 @@ ok: true
    "trips": 64,
    "tripHours": 59.9,
    "first": "6:25 AM",
-   "last": "10:21 PM"
+   "last": "10:30 PM"
   },
   {
    "route": "16",
@@ -122,7 +122,7 @@ ok: true
    "trips": 66,
    "tripHours": 32.7,
    "first": "5:47 AM",
-   "last": "9:43 PM"
+   "last": "10:15 PM"
   },
   {
    "route": "19",
@@ -167,7 +167,7 @@ ok: true
    "trips": 38,
    "tripHours": 23.4,
    "first": "4:29 AM",
-   "last": "10:15 PM"
+   "last": "11:10 PM"
   },
   {
    "route": "501",
@@ -221,7 +221,7 @@ ok: true
    "trips": 106,
    "tripHours": 39.3,
    "first": "6:05 AM",
-   "last": "11:35 PM"
+   "last": "11:40 PM"
   },
   {
    "route": "801",

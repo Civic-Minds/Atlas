@@ -64,7 +64,7 @@ ok: true
    "route": "40",
    "name": "40",
    "first": "6:40 AM",
-   "last": "4:34 PM"
+   "last": "7:58 PM"
   },
   {
    "route": "43",

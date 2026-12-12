@@ -10,7 +10,7 @@ ok: true
    "route": "11",
    "name": "11 — Cataraqui Centre - Train Station",
    "first": "6:45 AM",
-   "last": "9:05 PM"
+   "last": "9:40 PM"
   },
   {
    "route": "12",
@@ -22,7 +22,7 @@ ok: true
    "route": "16",
    "name": "16 — First Canada - St Lawrence College",
    "first": "5:47 AM",
-   "last": "9:43 PM"
+   "last": "10:15 PM"
   },
   {
    "route": "19A",

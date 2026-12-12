@@ -63,7 +63,7 @@ ok: true
    "Evening": "every 60 min"
   },
   {
-   "schedule": "Sep 2025",
+   "schedule": "Sep 2025 (read the older way; see olderReading)",
    "AM peak": "every 31 min",
    "Midday": "every 30 min",
    "PM peak": "every 30 min"
