@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's standards check says when a period fails by the map's rule though its typical wait passes**: HSR 6's PM peak (every 20 min, but only until 6:18 PM) read as a mistaken fail against "every 30"; the answer now says the map keeps it only at every 60 and why ([#1563](https://github.com/Transit-Atlas/Atlas-Internal/issues/1563))
 - **Atlas Studio's late-stop list covers every part of the day again when one part is asked about**: it listed only that part's stops, so assistants called stops late "in the evening only" that are late at midday too.
 - **Atlas Studio's right-now answers no longer call a stop a long wait when vehicles have gone past it**: Hamilton's B-Line read a 24-minute wait at Queenston at Nash though a bus had since passed stops beyond it; stops vehicles went around (a diversion or lost readings) are now listed apart ([#1573](https://github.com/Transit-Atlas/Atlas-Internal/issues/1573))
 - **Live's agency weeks are 7 days again, and every route reads the same week**: TTC's this week and last week each showed 8 days sharing Dec 4, because two routes with early cars out on a day the recordings hadn't reached yet started their weeks a day later
