@@ -44,6 +44,16 @@ const productCardsTrial = (): 'full' | 'small' | null => {
   return value === null ? null : value === 'small' ? 'small' : 'full';
 };
 
+/**
+ * CIV-5109: the hero clip on the same switch. Ryan of the zoom-out: "No tth ebiggest fan idk should we be more creative";
+ * ?heroClip=day plays Marketing's "A day in 7 seconds" (one city's colours stepping through the day's periods) instead.
+ */
+const HERO_CLIPS = { zoom: '/assets/about/atlas-zoom-out', day: '/assets/about/atlas-day' } as const;
+const heroClipTrial = (): string => {
+  const params = new URLSearchParams(location.search);
+  return params.get('heroClip') === 'day' ? HERO_CLIPS.day : HERO_CLIPS.zoom;
+};
+
 /** The product cards, each shown where its product is (FEATURES), with a real screenshot of it (CIV-5116). */
 const PRODUCT_CARDS = [
   { show: true, title: PAGE_NAMES.map, line: ATLAS_MAP_ONE_LINE, link: MAP_LINK, href: HOME_PATH, picture: '/assets/cards/map-route' },
@@ -86,7 +96,7 @@ export default function AboutPage() {
         <PageHero
           title={ABOUT_HEADLINE}
           intro={ATLAS_MAP_SUMMARY}
-          picture={productCards ? '/assets/about/atlas-zoom-out' : '/assets/about/atlas-routes-toronto'}
+          picture={productCards ? heroClipTrial() : '/assets/about/atlas-routes-toronto'}
           clip={productCards !== null}
           actions={FEATURES.researchApps && <AppLink to={FEATURE_ROUTES.research} className="inline-flex h-11 items-center rounded-full border border-[var(--border-primary)] px-5 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-btn-hover)]">{EXPLORE_RESEARCH_LABEL}</AppLink>}
         />
