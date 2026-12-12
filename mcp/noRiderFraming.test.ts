@@ -14,6 +14,7 @@ const files = [
   'mcp/README.md',
   'src/pages/AboutDocsPage.tsx',
   'shared/liveGlossary.ts',
+  'shared/noticeCopy/live.ts',
   'mcp/docsMethods.generated.ts',
 ];
 
