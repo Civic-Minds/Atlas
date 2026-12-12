@@ -42,6 +42,7 @@ pipeline/__tests__/historyRebuildNothing-5048.test.ts
 pipeline/__tests__/historyRebuildSupplemental-5040.test.ts
 pipeline/__tests__/historyV1OverV2Guard.test.ts
 pipeline/__tests__/historyV1Reread-4851.test.ts
+pipeline/__tests__/hourReaderGuard.test.ts
 pipeline/__tests__/irregularRange-4731.test.ts
 pipeline/__tests__/leg-continuing-guards.test.ts
 pipeline/__tests__/liveReportRefreshWorkflow.test.ts

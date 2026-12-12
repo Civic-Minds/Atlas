@@ -156,20 +156,12 @@ export function computePeriodInnerMaxGaps(departureTimes: readonly number[]): He
 }
 
 /**
- * The sparkline hour headways: per hour, the median over at least three departures, widening past the strict hour
- * only when it has fewer than three on its own (#282; two departures can be an accidental cluster, HRT 967). One
- * calculation for a feature's headwayByHour, the per-stop hours, the headsign terminal's hours and a stretch's rows.
- */
-export function computeHourHeadways(departureTimes: number[], hours: readonly number[]): HeadwayByHour {
-  const byHour: HeadwayByHour = {};
-  for (const h of hours) byHour[h] = adaptiveMedianHeadwayInWindow(departureTimes, h * 60, MIN_SCHEDULE_DEPARTURES);
-  return byHour;
-}
-
-/**
- * CIV-4252: the hour-by-hour figure (a stretch's rows.hourly: the card's hour chart and the MCP's hourly column). Ryan,
- * 2026-12-06: "An hour's figure is the middle gap between that hour's departures, or its average gap if that is longer.
- * Departures in the same minute count as one." Same windows as computeHourHeadways; the map's figures keep that reader.
+ * The one hour-by-hour reader (CIV-4878): a feature's headwayByHour, the per-stop hours, the headsign terminal's hours and
+ * a stretch's rows.hourly (the card's hour chart and the MCP's hourly column). Per hour, over at least three departures,
+ * widening past the strict hour only when it has fewer on its own (#282; two departures can be an accidental cluster,
+ * HRT 967), by Ryan's CIV-4252 rule (2026-12-06): "An hour's figure is the middle gap between that hour's departures, or
+ * its average gap if that is longer. Departures in the same minute count as one." hourReaderGuard.test.ts keeps it the
+ * only one.
  */
 export function computeHourFigures(departureTimes: number[], hours: readonly number[]): HeadwayByHour {
   const byHour: HeadwayByHour = {};
