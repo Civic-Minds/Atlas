@@ -6,25 +6,26 @@
  */
 import type { DayType } from '../shared/rules/days';
 import { stopMatchText } from '../shared/stopNameText';
-import { headwayAmount, headwayEvery, headwayEveryList } from '../shared/headwayText';
+import { headwayAmount, headwayEvery } from '../shared/headwayText';
 import { frequencyShown, frequencyText } from '../shared/frequencyDisplay';
 import { metresBetween } from '../shared/geoDistance';
 import { tripsBetween, departuresFrom, dayStartsByHeadsignOf, firstDepartureOf, firstStartMayBeNightTail, dayFirstStartOf, dayStartsOf, serviceAmountsOf, shardFor, type RouteServiceAmount, type TimetableIndex } from '../shared/timetable';
 import { periodWithHours } from '../shared/config';
-import { TIME_PERIODS } from '../shared/rules/periods';
+import { MINUTES_PER_DAY, TIME_PERIODS } from '../shared/rules/periods';
+import { PERIOD_KEYS, PERIOD_MINUTES } from '../shared/config';
 import { feedPlaceName } from '../shared/nameCase';
 import { branchPlaceName, branchRepeatsRouteName } from '../shared/format';
 import type { McpStop } from '../shared/mcpStore';
 import { pooledReadingInWindow } from '../pipeline/stopPools';
-import { BUNCHED_DEPARTURE_MINUTES, STEADY_STREAM_MAX_MINUTES, closePairs, departureMerge } from '../shared/combinedService';
+import { closePairs, departureMerge } from '../shared/combinedService';
 import { runningTimeSummary, runsRange } from '../pipeline/runningTime';
 import { agencyNames } from '../shared/agencyName';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 import { currentStore, routeLongNames, findRoute } from './atlasData';
 import { routeLabels } from '../shared/format';
+import { inputError } from '../shared/mcpInputError';
 
 export { runningTimeSummary, runsRange };
-export const BUNCHED_MINUTES = BUNCHED_DEPARTURE_MINUTES;
 /** How near a stop on another agency must be to the matched stops to count as the same place: a short walk. */
 const SAME_PLACE_METRES = 500;
 /** Shard reads one answer may make: the hosted server allows 50 reads a call, and the stops and index take some. The transfer
@@ -32,8 +33,8 @@ const SAME_PLACE_METRES = 500;
 export const MAX_SHARD_READS = 30;
 
 /**
- * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (two a minute or less apart count as one, except where trips already come every
- * STEADY_STREAM_MAX_MINUTES minutes or more often across the window, CIV-3512).
+ * How often any of the departures leaves in a window, by the rule Atlas combines trips at a stop with (trips leaving in the same minute count as one; every other trip counts,
+ * CIV-5146).
  * Uneven combined trips read as the stops read them (#1667, CIV-53; #2009): the typical wait to the longest gap, in the one range rule's
  * words, and only the longest gap where that rule shows no range.
  */
@@ -54,9 +55,9 @@ export { departureMerge };
 /** #2026: the leaveTogether line for one window, whose counts add up: tripsListed − departuresCountedAsOne = departures. */
 export function leaveTogether(window: string, starts: number[], start: number, end: number) {
   const m = departureMerge(starts, start, end);
-  return { window, tripsListed: m.trips, sameMinute: m.sameMinute, withinAMinute: m.withinAMinute, departuresCountedAsOne: m.sameMinute + m.withinAMinute, departures: m.departures };
+  return { window, tripsListed: m.trips, sameMinute: m.sameMinute, departuresCountedAsOne: m.sameMinute, departures: m.departures };
 }
-export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute), then trips within ${BUNCHED_DEPARTURE_MINUTES} minute of the one before (withinAMinute), count as one departure (except where the window's trips already come ${headwayEveryList([STEADY_STREAM_MAX_MINUTES])} minutes or more often, where each different minute counts), which leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
+export const LEAVE_TOGETHER_NOTE = `tripsListed is every route's trips added up. Trips leaving the same minute (sameMinute) count as one departure; every other trip counts. That leaves departures, the combined count the wait is read from: tripsListed − departuresCountedAsOne = departures. So the combined wait can read longer than the trips listed.`;
 
 /** A short label for an agency in a list of several: its short name, never a city (CIV-4003). */
 export const agencyLabel = (name: string) => agencyNames(name).name;
@@ -186,23 +187,30 @@ export function destinationsWithoutRow(routes: readonly { destinations: readonly
   return [...new Set(stops.flatMap(s => s.towards))].filter(t => t && !named.has(stopMatchText(t)));
 }
 
+/**
+ * CIV-5197 (Atlas-Internal#1543): a start before the day's first period (6 AM) read on the period clock, as the stop card and
+ * isHourInPeriod read it: Overnight (2-6 AM) is 26-30 h, so a 4:42 AM start counts there (Kingston 2 at St. Lawrence College:
+ * the card's "1 trip from 4-5 AM" beside thisRoute's counts, which left it out and so read 31 against trip_time's 32).
+ */
+export const onPeriodClock = (start: number): number => (start < PERIOD_MINUTES[PERIOD_KEYS[0]].start ? start + MINUTES_PER_DAY : start);
+
 /** stop_frequency's every-route reading (CIV-2089): each side of the stop by part of the day, by the combined_frequency rule. */
 export function allRoutesReading(stops: readonly StopDepartures[], oneRoute = false, countsOnly = false) {
   // #1558 (West Coast Express at Waterfront: the stop card's "every 35" beside this reading's "every 38" for the same trains):
   // where the card has the route's own row here, the one-route reading gives counts only, so the MCP says what the card says.
   if (countsOnly) return {
-    stops: stops.map(s => ({ towards: s.towards, periods: Object.fromEntries(TIME_PERIODS.map(p => { const { trips, departures } = combinedReading(s.starts, p.startHour * 60, p.endHour * 60); return [periodWithHours(p.key), { trips, departures }]; }).filter(([, r]) => (r as { departures: number }).departures > 0)) })),
-    rule: `Only this route's departures at this stop, one entry per side of the street or platform: trips listed, and departures after counting two ${BUNCHED_MINUTES} minute or less apart as one. How often it comes is the stop card's figure (routes[].destinations), the one the site shows: give that, never a frequency worked out from these counts.`,
+    stops: stops.map(s => ({ towards: s.towards, periods: Object.fromEntries(TIME_PERIODS.map(p => { const { trips, departures } = combinedReading(s.starts.map(onPeriodClock), p.startHour * 60, p.endHour * 60); return [periodWithHours(p.key), { trips, departures }]; }).filter(([, r]) => (r as { departures: number }).departures > 0)) })),
+    rule: `Only this route's departures at this stop, one entry per side of the street or platform: trips listed, and departures after counting trips in the same minute as one. How often it comes is the stop card's figure (routes[].destinations), the one the site shows: give that, never a frequency worked out from these counts.`,
   };
   return {
     stops: stops.map(s => ({
       // CIV-2915: destinations in normal case, as everywhere else. #2178: through the cards' cleanup ("West: Downtown Los
       // Angeles" reads "Downtown Los Angeles"); several routes share a stop, so no one route's number is stripped.
       towards: s.towards,
-      periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts, p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
+      periods: Object.fromEntries(TIME_PERIODS.map(p => [periodWithHours(p.key), combinedReading(s.starts.map(onPeriodClock), p.startHour * 60, p.endHour * 60)]).filter(([, r]) => (r as { departures: number }).departures > 0)),
     })),
     // #2228: with a route asked for, the reading is that route's alone, and says so.
-    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: two departures ${BUNCHED_MINUTES} minute or less apart count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since each is its own place to board.`,
+    rule: `${oneRoute ? 'Only this route' : 'Every route leaving this stop together'}, the way combined_frequency counts them: departures in the same minute count as one, so the combined wait can read longer than the trips listed. One entry per side of the street or platform (towards: its most common destinations), since each is its own place to board.`,
   };
 }
 
@@ -265,8 +273,8 @@ async function tripTimesBy(named: StopMatch, loaded: LoadedAgency[], agencies: r
   const fromPts = loaded.flatMap(l => named(l.stops, fromQuery));
   const toPts = loaded.flatMap(l => named(l.stops, toQuery));
   const names = agencies.map(a => a.label).join(', ');
-  if (!fromPts.length) throw new Error(`No stop matching "${fromQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
-  if (!toPts.length) throw new Error(`No stop matching "${toQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
+  if (!fromPts.length) throw inputError(`No stop matching "${fromQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
+  if (!toPts.length) throw inputError(`No stop matching "${toQuery}" in ${names}. Try a station or stop name as the agency writes it.`);
   const many = agencies.length > 1;
   const want = new Set(routes.map(r => r.trim().toLowerCase()));
   const byRoute = new Map<string, Array<{ start: number; minutes: number; flagged?: true; flaggedLegs?: Array<{ minutes: number; km: number }> }>>();
@@ -291,7 +299,7 @@ async function tripTimesBy(named: StopMatch, loaded: LoadedAgency[], agencies: r
     const fromPlaces = new Set(f.map(placeOf)), toPlaces = new Set(t.map(placeOf));
     const shards = [...new Set([...fromPlaces, ...toPlaces].map(p => shardFor(index, p)))];
     budget.reads += shards.length;
-    if (budget.reads > MAX_SHARD_READS) throw new Error(`"${fromQuery}" or "${toQuery}" matches too many stops in ${a.label}. Name a station or a stop as the agency writes it.`);
+    if (budget.reads > MAX_SHARD_READS) throw inputError(`"${fromQuery}" or "${toQuery}" matches too many stops in ${a.label}. Name a station or a stop as the agency writes it.`);
     const loadedShards = new Map(await Promise.all(shards.map(async n => [n, (await store.timetableShard!(a.slug, n)) ?? {}] as const)));
     const visitsAt = (p: string) => loadedShards.get(shardFor(index, p))?.[p];
     const routeIds = want.size ? routeIdsNamed(index.routes, longNames, want) : undefined;
