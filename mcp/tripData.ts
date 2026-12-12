@@ -93,11 +93,12 @@ export interface StopDepartures { towards: string[]; starts: number[] }
  * #2184: a departure's destination through the cards' cleanup with its own route's name (so "36 Finch West Station" and
  * "West: Finch West Station" read as one), cleaned before counting; a headsign that only repeats the route names nothing.
  */
-export function towardsOfDeparture(headsign: string | null, route: string | null): string {
+export function towardsOfDeparture(headsign: string | null, route: string | null, longName: string | null = null): string {
   if (!headsign?.trim()) return '';
   const short = route ?? '';
-  if (branchRepeatsRouteName(headsign, short, null)) return '';
-  return branchPlaceName(headsign, short, null) || feedPlaceName(headsign);
+  // CIV-5143: with the route's full name too, so a loop whose headsign is that name (Bangor's O) names no destination, as on the card.
+  if (branchRepeatsRouteName(headsign, short, longName)) return '';
+  return branchPlaceName(headsign, short, longName) || feedPlaceName(headsign);
 }
 
 /** The most common of the names (a stop side's destinations), most common first, at most `n`. */
@@ -137,7 +138,8 @@ export async function routeTripStarts(slug: string, routeIds: readonly string[],
  */
 export async function departuresAtStop(slug: string, stopName: string, day: DayType, stopId?: string | null, onlyRoutes?: readonly string[] | null): Promise<StopDepartures[] | null> {
   const raw = await rawDeparturesAtStop(slug, stopName, day, stopId, onlyRoutes);
-  const out = raw?.map(deps => ({ towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route))), starts: deps.map(d => d.start) })).filter(e => e.starts.length);
+  const longNames = raw ? await routeLongNames(slug) : null;
+  const out = raw?.map(deps => ({ towards: mostCommon(deps.map(d => towardsOfDeparture(d.headsign, d.route, d.route ? longNames?.get(d.route) ?? null : null))), starts: deps.map(d => d.start) })).filter(e => e.starts.length);
   return out?.length ? out : null;
 }
 
