@@ -19,7 +19,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import { assertKnownFlags } from '../../pipeline/cliFlags';
 import { DEFAULT_R2_PUBLIC_URL } from '../../shared/rules/paths';
 import { mayRedistribute } from '../../shared/rules/redistribution';
-import { GATE_DATA_CAP_BYTES, PINS_DIR, formatPin, gateDiff, parsePin, pinIds, type GateCall, type GatePin, type GateSnapshot } from './gateFiles';
+import { GATE_DATA_CAP_BYTES, PINS_DIR, formatPin, gateDiff, pinIds, readPins, type GateCall, type GatePin, type GateSnapshot } from './gateFiles';
 
 const flags = process.argv.slice(2);
 assertKnownFlags(flags, { '--update': 'flag', '--roll': 'value', '--only': 'value' });
@@ -174,7 +174,7 @@ if (dupes.length) throw new Error(`Call ids must be unique: ${[...new Set(dupes)
 if (roll) await takeSnapshot(roll);
 const split = buildSplit();
 const got = await runCalls(split, roll != null);
-const before = existsSync(pinsDir) ? pinIds(readdirSync(pinsDir)).map(id => parsePin(id, readFileSync(join(pinsDir, `${id}.txt`), 'utf8'))) : [];
+const before = readPins(pinsDir);
 const diff = gateDiff(before, got, only ? new Set(only) : null);
 
 if (update) {

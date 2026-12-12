@@ -7,14 +7,14 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { mayRedistribute } from '../../shared/rules/redistribution';
-import { GATE_DATA_CAP_BYTES, PINS_DIR, formatPin, gateDiff, parsePin, pinIds, type GateCall, type GatePin, type GateSnapshot } from '../../mcp/gate/gateFiles';
+import { GATE_DATA_CAP_BYTES, PINS_DIR, formatPin, gateDiff, parsePin, readPins, type GateCall, type GatePin, type GateSnapshot } from '../../mcp/gate/gateFiles';
 
 const GATE = resolve(import.meta.dirname, '../../mcp/gate');
 const read = <T>(name: string): T => JSON.parse(readFileSync(join(GATE, name), 'utf8')) as T;
 const snapshot = read<GateSnapshot>('snapshot.json');
 const calls = read<GateCall[]>('calls.json');
 const pinNames = readdirSync(join(GATE, PINS_DIR));
-const pins = pinIds(pinNames).map(id => parsePin(id, readFileSync(join(GATE, PINS_DIR, `${id}.txt`), 'utf8')));
+const pins = readPins();
 const dataFiles = readdirSync(join(GATE, 'data'));
 
 describe('MCP answer gate (CIV-3199)', () => {

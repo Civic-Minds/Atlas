@@ -1,3 +1,6 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+
 /**
  * CIV-3199: the MCP deploy gate's file shapes and its pin comparison (gate.ts runs it; scripts/__tests__/mcpGate.test.ts guards it).
  */
@@ -46,6 +49,12 @@ export function parsePin(id: string, body: string): GatePin {
 
 /** The pin file names a folder holds, as ids (the .txt files only). */
 export const pinIds = (names: readonly string[]): string[] => names.filter(n => n.endsWith('.txt')).map(n => n.slice(0, -4));
+
+/** The one reader of the committed pins (gate.ts, tests and guards all use it): none when the folder doesn't exist yet. */
+export function readPins(dir = resolve(import.meta.dirname, PINS_DIR)): GatePin[] {
+  if (!existsSync(dir)) return [];
+  return pinIds(readdirSync(dir)).map(id => parsePin(id, readFileSync(join(dir, `${id}.txt`), 'utf8')));
+}
 
 export interface GateDiff {
   changed: Array<{ id: string; before: GatePin; after: GatePin }>;
