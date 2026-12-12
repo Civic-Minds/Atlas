@@ -8,6 +8,7 @@ import { MCP_APP_NAMING_BAR } from '../mcpTestTally';
 import { LATE_ABOVE_MIN } from '../rules/live';
 import { PERIOD_LABELS, TIME_PERIODS, type PeriodKey } from '../rules/periods';
 import { hourRange } from '../timeText';
+import { countWord } from '../numberText';
 import { MIN_HISTORY_DISTINCT_YEARS } from '../historyEligibility';
 
 /**
@@ -23,6 +24,12 @@ export const ABOUT_QUESTIONS = [
   { title: 'When', body: 'See what still runs in the morning, evening or overnight.' },
   { title: 'How often', body: 'Compare scheduled frequency without opening a schedule.' },
 ] as const;
+
+/** CIV-5108: About's product cards' heading (Editorial under CIV-4304), above the research row; it counts the cards shown. */
+export const aboutProductsHeading = (cards: number): string => {
+  const n = countWord(cards);
+  return `${n.charAt(0).toUpperCase()}${n.slice(1)} ways to look at transit service.`;
+};
 
 /** About's research section heading, moved here from AboutPage.tsx unchanged ("Explore Our Research"). */
 export const ABOUT_RESEARCH_HEADING = `Explore Our ${PAGE_NAMES.research}`;
@@ -54,8 +61,11 @@ const periodHours = (key: PeriodKey): string => {
   return hourRange(p.startHour, p.endHour);
 };
 
+/** The map in one line: For Planners' opening sentence, and About's map product card (CIV-5108, Editorial under CIV-4304). */
+export const ATLAS_MAP_ONE_LINE = 'See how often every route runs, at every hour, across every agency in the region.';
+
 export const PLANNERS_COPY = {
-  intro: 'See how often every route runs, at every hour, across every agency in the region. It’s built for agency planners, consultants and city and regional staff.',
+  intro: `${ATLAS_MAP_ONE_LINE} It’s built for agency planners, consultants and city and regional staff.`,
   cards: {
     frequency: { title: 'See Frequency, Not Just Routes', text: `Every route is coloured by how often it comes, ${headwayEveryList(PUBLIC_TIER_MAXES)} min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.` },
     // Ryan: "Probably need to be edited later ngl"; the text is unchanged for now.

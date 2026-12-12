@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { FEATURES } from '../../shared/config';
+import { aboutProductsHeading } from '../../shared/noticeCopy';
 import AboutPage from '../pages/AboutPage';
 import { newestResearch, RESEARCH } from '../data/research';
 import { atlasBrandText } from '../components/AtlasBrand';
@@ -57,5 +58,31 @@ describe('About page (CIV-1206 D)', () => {
 describe('research share pictures (CIV-1206)', () => {
   it('gives every research page a picture', () => {
     for (const e of RESEARCH) expect(e.picture).toMatch(/^\/assets\/research\/share\/[a-z-]+$/);
+  });
+});
+
+// CIV-5108: the product cards and the hero clip, a dev-only trial on ?productCards; the page is unchanged without it.
+describe('About product cards trial (CIV-5108)', () => {
+  const withSearch = (search: string) => window.history.replaceState(null, '', `/about${search}`);
+
+  it('keeps today\'s page without the switch', () => {
+    withSearch('');
+    render(<AboutPage />);
+    expect(screen.queryByRole('heading', { name: /ways to look at transit service/ })).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Understand the network beyond the route map.' })).toBeInTheDocument();
+  });
+
+  it('shows a card per product, each with its picture and link, and the hero clip\'s poster first', () => {
+    withSearch('?productCards');
+    const { container } = render(<AboutPage />);
+    withSearch('');
+    const shown = [true, FEATURES.live, FEATURES.studio, FEATURES.aiAssistant].filter(Boolean).length;
+    expect(screen.getByRole('heading', { name: aboutProductsHeading(shown) })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Understand the network beyond the route map.' })).toBeNull();
+    expect(screen.getAllByRole('link', { name: 'Try Atlas' })).toHaveLength(2);
+    expect(container.querySelectorAll('section[aria-labelledby="products-heading"] img.theme-light-only')).toHaveLength(shown);
+    // The clip starts as its poster, a still, until the page has loaded.
+    expect(container.querySelector('img[src="/assets/about/atlas-zoom-out-light.webp"]')).not.toBeNull();
+    expect(container.querySelector('video')).toBeNull();
   });
 });

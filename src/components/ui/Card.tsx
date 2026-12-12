@@ -1,3 +1,4 @@
+import ThemedPicture from './ThemedPicture';
 import type { CSSProperties, ElementType, ReactNode } from 'react';
 import { SURFACE } from '../../styles';
 
@@ -13,6 +14,9 @@ const CARD_PADDING = {
   roomy: 'p-6 sm:p-8',
 } as const;
 
+/** A card's picture: 4:3 across the card, above its text. */
+const CARD_PICTURE = 'mb-5 block aspect-[4/3] w-full rounded-xl border border-[var(--border-primary)] object-cover object-top';
+
 /** The title of a feature card or an icon tile. */
 export const CARD_TITLE = 'text-2xl font-black tracking-tight';
 
@@ -21,11 +25,14 @@ export const CARD_TITLE = 'text-2xl font-black tracking-tight';
  * on every card, its background either a pale frequency-colour tint (`{ tint: color }`) or the panel surface with its
  * border, and one of a few paddings. FeatureCard, About's icon and story tiles, the /research cards and the research
  * pages' figure tiles are all this card; each keeps its own layout inside it. styleGuard fails on a card built by hand.
+ * `picture` (CIV-5116, Ryan: "take some actual pics for the marketing cards"): one real screenshot at the card's top, a
+ * light and a dark version (`${picture}-light.webp`, ThemedPicture), the one picture slot every card shares.
  */
-export default function Card({ as: Tag = 'div', tone, padding = 'none', className = '', style, children, ...rest }: {
+export default function Card({ as: Tag = 'div', tone, padding = 'none', picture, className = '', style, children, ...rest }: {
   as?: ElementType;
   tone: { tint: string } | 'surface';
   padding?: keyof typeof CARD_PADDING;
+  picture?: string;
   className?: string;
   style?: CSSProperties;
   children: ReactNode;
@@ -35,6 +42,7 @@ export default function Card({ as: Tag = 'div', tone, padding = 'none', classNam
   const classes = ['rounded-2xl', surface ? SURFACE : '', CARD_PADDING[padding], className].filter(Boolean).join(' ');
   return (
     <Tag className={classes} style={surface ? style : { ...style, background: cardTint(tone.tint) }} {...rest}>
+      {picture && <ThemedPicture base={picture} ext="webp" className={CARD_PICTURE} lazy />}
       {children}
     </Tag>
   );
