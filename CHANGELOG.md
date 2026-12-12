@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **A route card calls a line's buses evenly spaced only by the same test a stop uses**: a line every 12 min with one 21-minute gap counted as even on the card but not at its stops; about 2% of card rows now read uneven where one gap is 1.6 to 1.75 times the usual wait
+- **Route cards leave off a row in a part of the day when its buses don't run then**: Yakima 2's "to City Hall", a short trip that runs only from 6:00 to 6:45 AM, showed an empty figure at midday and in the PM peak
 - **Atlas Studio's AI tools give one frequency for a route at a stop, the stop card's**: West Coast Express at Waterfront read "every 35" on the card and "every 38" beside it; a card line's time ("from 4:19 PM") now names the stop it is read at ([#1558](https://github.com/Transit-Atlas/Atlas-Internal/issues/1558))
 - **Atlas Studio's AI tools say plainly when Atlas has no past schedules for an agency**: for agencies with neither History nor a schedule comparison, the schedule-changes answer said no comparison was built yet called one "the only past one" ([#1567](https://github.com/Transit-Atlas/Atlas-Internal/issues/1567))
 - **Atlas Studio's AI tools give a line-wide break only when every direction has it**: the West Coast Express read a break from 8:40 AM to 3:50 PM, though it runs west in the morning and east in the afternoon; each direction's own breaks are still given with its first and last trip
