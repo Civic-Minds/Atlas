@@ -76,9 +76,11 @@ export function staleComparisonNote(afterYmd: string, nowMs: number): { staleNot
  * CIV-4464: a route's first and last trips with the timetable's first departure (withTimetableFirst, CIV-3571). The one
  * path route_frequency and routes_by_hours both read, so they give the same first trip.
  */
-export async function routeServiceSpan<S extends { first: string | null }>(slug: string, r: { span: S | null; routeIds: readonly string[] }, day: DayType): Promise<S | null> {
-  const f = await trips.routeFirstDeparture(slug, r.routeIds, day);
-  return data.withTimetableFirst(r.span, f.first, f.mayBeNightTail, f.dayFirst);
+export async function routeServiceSpan<S extends { first: string | null; last?: string | null }>(slug: string, r: { span: S | null; routeIds: readonly string[] }, day: DayType): Promise<S | null> {
+  const [f, starts] = await Promise.all([trips.routeFirstDeparture(slug, r.routeIds, day), trips.routeTripStarts(slug, r.routeIds, day)]);
+  const span = data.withTimetableFirst(r.span, f.first, f.mayBeNightTail, f.dayFirst);
+  // CIV-5164 (#1595): the last trip from the timetable too, so the line's last is never earlier than a direction's.
+  return span && typeof span.last === 'string' && starts?.length ? data.withTimetableLast(span as S & { last: string | null }, starts[starts.length - 1]) : span;
 }
 
 /**
