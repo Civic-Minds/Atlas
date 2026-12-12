@@ -41,6 +41,10 @@ export const MCP_ANSWER_NOTES = {
   typicalDelayMin: 'typicalDelayMin is the typical (median) delay of every departure counted at the stop, late or not: not the delay of late departures only.',
   typicalGapMin: 'typicalGapMin is the typical (median) recorded gap behind the vehicle ahead, from the recordings: Atlas gives no scheduled gap here.',
 
+  // Atlas-Internal#1605: a part of the day the route's rows count no trip in, though its first trip, from the timetable, leaves in it.
+  timetableOnlyTrips: 'some trips, from the timetable, but no regular frequency',
+  timetableOnlyFirst: (time: string) => `The route's figures count no trip in this part of the day, but its first trip of the morning, from the published timetable, leaves at ${time}; Atlas has no frequency for it.`,
+
   // find_route
   findRoute: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
   // CIV-4987 (#1542): a route's name given as the agency ("E Line") matches no agency's name at all.
