@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { activeQuestions, parseBank, QUESTION_ID, readBank, RETIRED_HEADING } from './questionBank';
 import { drawRound } from './drawRound';
-import { atlasInternalForTests } from '../lib/atlasInternal';
+import { atlasInternalForTests } from '../scripts/lib/atlasInternal';
 
 const MD = [
   '## Frequency and routes', '', '| ID | Question | Audience | A good answer must include |', '|---|---|---|---|',
