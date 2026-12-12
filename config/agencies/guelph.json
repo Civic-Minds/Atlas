@@ -17,7 +17,7 @@
   "lastFeedVersion": null,
   "mdbFeedUrl": "https://files.mobilitydatabase.org/mdb-3140/latest.zip",
   "lastRefreshedAt": "2026-11-30",
-  "lastFeedCheckAt": "20261208",
+  "lastFeedCheckAt": "20261211",
   "expiredFeedCheckCount": 0,
   "expiredFeedCheckSince": null,
   "expiredFeedCheckExpiry": "20270102",
@@ -54,7 +54,7 @@
       "resumesOn": null
     },
     "checkedAt": "2026-12-04",
-    "scoredAt": "2026-12-08"
+    "scoredAt": "2026-12-11"
   },
   "lastPeekedExpiry": "20270102",
   "feedRefreshStatus": "current",

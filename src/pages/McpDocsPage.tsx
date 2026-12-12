@@ -27,7 +27,7 @@ import { CARD_NOTE, CARD_NOTICE, EXPAND_DIALOG_WIDTH, FORM_FIELD } from '../styl
 import { closeLabel, LIVE_FEED_STATE_LABEL } from '../../shared/noticeCopy';
 import { LiveStatusDot } from '../apps/live/components/LiveStatusPill';
 import { useMcpDataFreshness, type McpDataFreshness } from '../hooks/useMcpDataFreshness';
-import { SERVER_VERSION } from '../../scripts/mcp/toolDefs';
+import { SERVER_VERSION } from '../../mcp/toolDefs';
 import { MCP_DOCS as C, MCP_TESTERS_SECTION_ID } from '../../shared/mcpDocsCopy';
 import { MCP_AGENCY_CALLS_SHOWN, MCP_DATA_KINDS, MCP_LINK_KINDS, MCP_LINK_KIND_AGENCY, MCP_LINK_KIND_DEFAULT, MCP_LINK_KIND_KEPT, MCP_ROW_CITY_MAX, type McpAgencyCall, type McpDataKind, type McpLinkChange, type McpLinkKind } from '../../shared/mcpLinks';
 import { tabTitle } from '../../shared/pageNames';
@@ -468,6 +468,8 @@ function clientCell(t: McpCallTotal) {
 /** CIV-4222: every call, hosted and local together, per app and per tool (slowest on average first). */
 /** CIV-4928: how many tools the scatter plot shows ("the top 10 or smth"); the rest are in the full list. */
 const TOOLS_PLOTTED = 10;
+/** The Analytics page's chart panel (STORY_CHART_PANEL with its padding). */
+const TOOL_CHART_PANEL = `${STORY_CHART_PANEL} p-5 sm:p-8`;
 
 function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataTableColumn<McpCallTotal>[] }) {
   const [open, setOpen] = useState(false);
@@ -475,11 +477,13 @@ function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataT
   const top = [...tools].sort((a, b) => b.calls - a.calls).slice(0, TOOLS_PLOTTED);
   const rate = (t: McpCallTotal) => percentText(t.calls ? t.errors / t.calls : 0);
   return (
-    <>
-      {/* CIV-4927 (Ryan: "This can be a text link beside this or smth too"): the full list opens from a text link beside the heading. */}
-      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    // CIV-4927 (Ryan: "should this have some sort of background even remotely"): on the panel the Analytics page's charts sit on.
+    <div className={TOOL_CHART_PANEL}>
+      {/* CIV-4927 (Ryan: "This can be a text link beside this or smth too"; "all 30 tools could be better aligned"): the heading
+          left and its link right on one baseline, at the heading's size, as the agency page's "See all" header sits. */}
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <p className={CARD_NOTE}>{CL.topTools(top.length)}</p>
-        <ArrowLink as="button" tone="inline" onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</ArrowLink>
+        <ArrowLink as="button" tone="inline" size="xs" onClick={() => setOpen(true)}>{CL.allTools(tools.length)}</ArrowLink>
       </div>
       <ScatterPlot
         label={CL.topTools(top.length)}
@@ -499,7 +503,7 @@ function ToolScatter({ tools, columns }: { tools: McpCallTotal[]; columns: DataT
           <div className="mt-4"><ScrollX><DataTable layout="page" columns={columns} rows={tools} rowKey={t => t.key ?? ''} caption={CL.tool} /></ScrollX></div>
         </ExpandDialog>
       )}
-    </>
+    </div>
   );
 }
 

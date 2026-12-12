@@ -80,7 +80,7 @@ describe('what a rush-hour-only pattern still never changes (#720, CIV-850)', ()
   it('CDTA 233 to Pearl & Hudson stays 385', async () => {
     const rows = await weekdayRows('cdta-233', 'cdta');
     expect(rows.find(p => p.directionId === 1 && p.headsign === 'Pearl & Hudson')).toMatchObject({ headway: 385 });
-  });
+  }, 60_000); // timed out at 5 s in the refresh job's full suite under load (2026-12-11)
 
   it('a skip-stop rush express never reads its local where it skips stops (ETS 202)', async () => {
     // Real ETS feed, route 202 eastbound weekday: the AM Kingsway TC Express serves the local's

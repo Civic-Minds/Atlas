@@ -69,6 +69,11 @@ on:
         required: false
         default: false
         type: boolean
+      fetch_only:
+        description: 'CIV-5107, dry run only: list where each period zip would come from (our archive, the Mobility Database, or none) without downloading zips or rebuilding. slugs may be any list.'
+        required: false
+        default: false
+        type: boolean
       ticket:
         description: 'Write mode: the approval ticket (e.g. CIV-1430, CIV-4374). Dry run: optional; mbta defaults to CIV-1430 for the check.'
         required: false
@@ -97,6 +102,7 @@ jobs:
       SLUGS: ${{ inputs.slugs }}
       TICKET: ${{ inputs.ticket }}
       REPICK: ${{ inputs.repick || startsWith(github.ref_name, 'dryrun/civ-1313-') }}
+      FETCH_ONLY: ${{ inputs.fetch_only || false }}
       NODE_OPTIONS: --max-old-space-size=6144
       R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
       R2_BUCKET_NAME: ${{ secrets.R2_BUCKET_NAME }}
@@ -111,11 +117,12 @@ jobs:
           [[ "$SLUG" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "slug must be one agency slug, got: $SLUG"; exit 1; }
           if [ -n "$TICKET" ] && ! [[ "$TICKET" =~ ^CIV-[0-9]+$ ]]; then echo "ticket must look like CIV-1430, got: $TICKET"; exit 1; fi
           if [ -n "$SLUGS" ]; then
-            [ "$TICKET" = CIV-4374 ] || { echo "slugs (a list of agencies) needs ticket CIV-4374, got: '$TICKET'"; exit 1; }
+            [ "$TICKET" = CIV-4374 ] || [ "$FETCH_ONLY" = true ] || { echo "slugs (a list of agencies) needs ticket CIV-4374 or fetch_only, got: '$TICKET'"; exit 1; }
             [ "$REPICK" != true ] || { echo "slugs cannot be combined with repick"; exit 1; }
             for s in ${SLUGS//,/ }; do [[ "$s" =~ ^[a-z0-9][a-z0-9-]*$ ]] || { echo "bad slug in slugs: $s"; exit 1; }; done
           fi
           [ "$TICKET" != CIV-4374 ] || [ "$REPICK" != true ] || { echo "CIV-4374 is the main-stretch re-read, not a re-pick"; exit 1; }
+          [ "$FETCH_ONLY" != true ] || [ "$REPICK" != true ] || { echo "fetch_only cannot be combined with repick"; exit 1; }
           [ -n "$R2_ACCESS_KEY_ID" ] && [ -n "$R2_SECRET_ACCESS_KEY" ] || { echo "Missing the read-only R2 keys (R2_RO_ACCESS_KEY_ID, R2_RO_SECRET_ACCESS_KEY)."; exit 1; }
           # The agencies of this run: one space-separated list, and whether each gets its own folder under $OUT.
           if [ -n "$SLUGS" ]; then echo "LIST=${SLUGS//,/ }" >> "$GITHUB_ENV"; echo "MULTI=true" >> "$GITHUB_ENV"
@@ -141,11 +148,14 @@ jobs:
 
       # A single slug keeps tmp/history-rebuild/ as before; a slugs list uses tmp/history-rebuild/<slug>/ per agency (CIV-4374).
       - name: Download the published sidecars and their zips (read-only)
+        env:
+          # CIV-5107: a period with no archived zip is looked up in the Mobility Database's stored datasets (read-only API).
+          MDB_REFRESH_TOKEN: ${{ secrets.MDB_REFRESH_TOKEN }}
         run: |
           rc=0
           for s in $LIST; do
             D="$OUT"; [ "$MULTI" = true ] && D="$OUT/$s"
-            npx tsx pipeline/history-v2-fetch-pinned.ts --slug "$s" --out "$D" || { echo "FETCH FAILED: $s"; rc=1; }
+            npx tsx pipeline/history-v2-fetch-pinned.ts --slug "$s" --out "$D" ${FETCH_ONLY/#true/--plan-only} || { echo "FETCH FAILED: $s"; rc=1; }
           done
           exit $rc
 
@@ -153,7 +163,7 @@ jobs:
       # layout stays so it can be raised later.
       # CIV-1313: a re-pick reads each zip with the vote picker (no --pin-from); the sidecars go straight to full-rebuild/.
       - name: Re-pick every period with the vote picker
-        if: env.REPICK == 'true'
+        if: env.REPICK == 'true' && env.FETCH_ONLY != 'true'
         id: repick
         env:
           ATLAS_HISTORY_V2: '1'
@@ -163,7 +173,7 @@ jobs:
           npx tsx pipeline/backfill-history-v2.ts --slug "$SLUG" --zip-dir "$OUT/zips" --out-dir "$OUT/full-rebuild" 2>&1 | tee "$OUT/backfill-0.log"
 
       - name: Rebuild every period pinned to its published reference date
-        if: env.REPICK != 'true'
+        if: env.REPICK != 'true' && env.FETCH_ONLY != 'true'
         id: backfill
         continue-on-error: true
         env:
@@ -206,7 +216,7 @@ jobs:
       # The full rebuild (today's rules on every route field) is what uploads; the weekend-only merge in rebuilt/
       # stays as a reference diff.
       - name: Diff every period and route against the published sidecars
-        if: always()
+        if: always() && env.FETCH_ONLY != 'true'
         run: |
           for s in $LIST; do
             D="$OUT"; [ "$MULTI" = true ] && D="$OUT/$s"
@@ -216,7 +226,7 @@ jobs:
           done
 
       - name: Upload plan (dry run, with the approved-replacement check)
-        if: always()
+        if: always() && env.FETCH_ONLY != 'true'
         continue-on-error: true
         run: |
           set -o pipefail
@@ -248,6 +258,7 @@ jobs:
             ${{ env.OUT }}/diff-weekend-merge.md
             ${{ env.OUT }}/upload-plan.txt
             ${{ env.OUT }}/backfill-*.log
+            ${{ env.OUT }}/*/sources.json
             ${{ env.OUT }}/*/published/
             ${{ env.OUT }}/*/rebuilt/
             ${{ env.OUT }}/*/full-rebuild/
@@ -325,6 +336,9 @@ jobs:
           [ "$zone" = "America/Toronto" ] || { echo "Expected America/Toronto, got $zone"; exit 1; }
 
       - name: Download the published sidecars and their zips (read-only)
+        env:
+          # CIV-5107: a period with no archived zip is looked up in the Mobility Database's stored datasets (read-only API).
+          MDB_REFRESH_TOKEN: ${{ secrets.MDB_REFRESH_TOKEN }}
         run: |
           for s in $LIST; do
             D="$OUT"; [ "$MULTI" = true ] && D="$OUT/$s"

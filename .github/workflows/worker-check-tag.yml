@@ -35,6 +35,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - uses: ./.github/actions/atlas-internal
+        with:
+          token: ${{ secrets.ATLAS_INTERNAL_READ_TOKEN }}
       - uses: actions/setup-node@v7
         with:
           node-version: '24'
@@ -93,9 +96,11 @@ jobs:
           files=$(printf '%s\n' ${args[@]+"${args[@]}"} | grep -v -e '^-' -e '^run$' || true)
           if [ "$tool" = vitest ] && [ -n "$files" ] && [ -f scripts/ops/guard-tests.txt ] \
             && ! printf '%s\n' ${envs[@]+"${envs[@]}"} | grep -qx 'ATLAS_SKIP_GUARD_SET=1'; then
-            mapfile -t guards < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' scripts/ops/guard-tests.txt)
+            # A read loop, not mapfile: workerCheckWorkflow.test.ts runs this step under the Mac's bash 3.2, which lacks it.
+            guards=()
+            while IFS= read -r g; do guards+=("$g"); done < <(sed -e 's/#.*//' -e 's/[[:space:]]*$//' -e '/^$/d' scripts/ops/guard-tests.txt)
             echo "Running the guard set: ${#guards[@]} files" | tee -a "$out/output.txt"
-            env ${ci[@]+"${ci[@]}"} ${envs[@]+"${envs[@]}"} npx vitest run "${guards[@]}" >> "$out/output.txt" 2>&1
+            env ${ci[@]+"${ci[@]}"} ${envs[@]+"${envs[@]}"} npx vitest run ${guards[@]+"${guards[@]}"} >> "$out/output.txt" 2>&1
             gcode=$?
             if [ "$gcode" != 0 ] && [ "$code" = 0 ]; then code=$gcode; fi
           fi
