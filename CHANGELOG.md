@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools give true distances to nearby agencies**: around Hamilton, Hamilton Street Railway read 3 km away, farther than Burlington Transit; Atlas now keeps each agency's stops on a finer grid for this.
 - **Atlas Studio's AI tools give one frequency for a route at a stop, the stop card's**: West Coast Express at Waterfront read "every 35" on the card and "every 38" beside it; a card line's time ("from 4:19 PM") now names the stop it is read at ([#1558](https://github.com/Transit-Atlas/Atlas-Internal/issues/1558))
 - **Atlas Studio's AI tools say plainly when Atlas has no past schedules for an agency**: for agencies with neither History nor a schedule comparison, the schedule-changes answer said no comparison was built yet called one "the only past one" ([#1567](https://github.com/Transit-Atlas/Atlas-Internal/issues/1567))
 - **Atlas Studio's AI tools give a line-wide break only when every direction has it**: the West Coast Express read a break from 8:40 AM to 3:50 PM, though it runs west in the morning and east in the afternoon; each direction's own breaks are still given with its first and last trip
