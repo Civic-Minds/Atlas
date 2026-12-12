@@ -151,6 +151,7 @@ export const speedHandlers: Record<string, (args: Args) => unknown | Promise<unk
       agency: a.name, routesWithFigures: net.routes.length, weekdays: weekdaysOf(net),
       measured: measuredText(band), stretchesWithFigure: ranked.length, lineEnds: STUDIO_LIVE_PENDING.slowestLineEndNote,
       slowest: ranked.slice(0, n).map(s => { const r = byRoute.get(s.route)!; const n = named.get(s.route)!; const label = n.shortName !== s.route || n.longName ? speedLabel(a, n) : r.title; return { route: n.shortName, ...(label ? { name: label } : {}), ...row(r, s, net.minWeekdays) }; }),
+      ownCountNote: MCP_ANSWER_NOTES.ownCountRows,
       definitions: definitionsFor(net.minWeekdays), scheduleValidThrough: validThrough(a), source: SPEED_SOURCE,
       note: MCP_ANSWER_NOTES.speedWeekdays,
     };
