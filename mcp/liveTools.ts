@@ -133,7 +133,9 @@ export const liveHandlers: Record<string, (args: Args) => unknown | Promise<unkn
       .map(([k, v]) => [bandLabel(k), v && { ...v, thisWeek: weekAtCutoffs(v.thisWeek, cutoffs, custom), lastWeek: weekAtCutoffs(v.lastWeek, cutoffs, custom) }]));
     // #2320 (CIV-4540): every part of the day's late stops in one list, so a claim about all of them is read, not assembled.
     const everyPart = new Map<string, { stopId: string; name: string; direction: string; mostDelayMin: number; partsOfDay: string[] }>();
-    for (const [part, v] of Object.entries(bands)) for (const s of v?.lateStops ?? []) {
+    // Atlas-Internal#1559: read from every part of the day, not only the one asked, so the list is what its name says (the 501's
+    // Evening-only call called Jarvis and Church late "in the evening only", though both are Midday late stops too).
+    for (const [part, v] of Object.entries(f.file.reliability.bands).map(([k, v]) => [bandLabel(k), v] as const)) for (const s of v?.lateStops ?? []) {
       const k = `${s.stopId}::${s.direction}`;
       const e = everyPart.get(k) ?? everyPart.set(k, { stopId: s.stopId, name: s.name, direction: s.direction, mostDelayMin: s.typicalDelayMin, partsOfDay: [] }).get(k)!;
       e.mostDelayMin = Math.max(e.mostDelayMin, s.typicalDelayMin);
