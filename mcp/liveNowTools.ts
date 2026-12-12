@@ -41,6 +41,7 @@ import { fleetNetworkText } from '../shared/studioWording';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 
 import { PRODUCT_NAMES } from '../shared/pageNames';
+import { inputError } from '../shared/mcpInputError';
 const NOW_SOURCE = `${PRODUCT_NAMES.live}'s recordings of where each vehicle was, one reading a minute, over the last half hour: gaps are measured from when vehicles passed stops, not guessed from speed.`;
 /** What each part of a route_now answer means. */
 const WENT_PAST_MEANING = "Stops a vehicle was seen before and after, but not passing, since the last vehicle seen there (#1573): it went another way (a diversion) or its readings there were lost. Atlas can't tell which; don't call these a gap or say no vehicle came. Each stretch lists its stops in stopNames. They are left out of gappedNow, noneSeen and longestWait.";
@@ -151,7 +152,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const names = await data.routeIdNames(a);
     const list = await data.routeList(a, day);
     const wanted = route != null ? data.findRoute(list, String(route)) : null;
-    if (route != null && !wanted) throw new Error(`No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
+    if (route != null && !wanted) throw inputError(`No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
     // Each route's direction at each side of the street, and the scheduled gap there now, from the route's own rows.
     const routeNamesHere = [...new Set(sides.flatMap(s => s.routeIds).map(id => names.get(id)?.name).filter((x): x is string => !!x))].filter(x => !wanted || x === wanted.name);
     const stopsById = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
@@ -279,7 +280,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const { day } = serviceDayOf(clock.dow, clock.hour);
     const period = periodKeyForHour(clock.hour);
     const s = data.findRoute(await data.routeList(a, day), String(route ?? ''));
-    if (!s) throw new Error(await data.routeInOtherFileNote(a, String(route ?? ''), day) ?? `No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
+    if (!s) throw inputError(await data.routeInOtherFileNote(a, String(route ?? ''), day) ?? `No route matches "${route}" at ${a.name} on a ${day.toLowerCase()}.`);
     const rows = (await data.routeWithRows(a, day, s)).rows;
     const stops = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
     // CIV-4002: each direction named as the Live map names it ("to Finch & Morningside").

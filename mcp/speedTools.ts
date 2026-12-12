@@ -21,6 +21,7 @@ import { MCP_ANSWER_NOTES } from './answerNotes';
 
 
 import { PRODUCT_NAMES } from '../shared/pageNames';
+import { inputError } from '../shared/mcpInputError';
 const SPEED_SOURCE = `${PRODUCT_NAMES.live}'s recordings of where vehicles were, on recorded weekdays: past service, not how the route is running right now.`;
 const SPEED_DEFINITIONS = {
   kmh: 'Average speed in km/h over the stretch in that part of the day: the total distance over the total time of the recorded weekday trips, from leaving the stretch\'s first stop to reaching its last, so time stopped at stops along the way counts.',
@@ -36,7 +37,7 @@ const definitionsFor = (minWeekdays?: number) => (minWeekdays == null ? SPEED_DE
 
 function listLimit(limit: unknown): number {
   const n = limit == null || limit === '' ? SPEED_LIST_DEFAULT : Math.floor(Number(limit));
-  if (!Number.isFinite(n) || n < 1) throw new Error(`limit must be a number from 1 to ${SPEED_LIST_MAX}.`);
+  if (!Number.isFinite(n) || n < 1) throw inputError(`limit must be a number from 1 to ${SPEED_LIST_MAX}.`);
   return Math.min(n, SPEED_LIST_MAX);
 }
 

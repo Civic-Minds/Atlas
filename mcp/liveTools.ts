@@ -14,6 +14,7 @@ import { type Args } from './toolHelpers';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 import { PAGE_NAMES } from '../shared/pageNames';
 import { cutoffsFrom, figuresAtCutoffs, type CutoffCounts, type Cutoffs } from '../shared/liveCutoffs';
+import { inputError } from '../shared/mcpInputError';
 
 // #2329 (CIV-4552): headways.ts reads every recorded day, so route_bunching names every day type, in the shared day words.
 const BUNCHING_DAYS = `Every day of each recorded week: ${DAY_TYPES.map(dayPlural).join(', ')} together. Atlas has no ${dayInSentence('Weekday')}-only bunching figure.`;
@@ -40,7 +41,7 @@ export function liveBand(p: unknown): string | null {
   // The one period parser (CIV-4001), limited to the parts of the day Live measures.
   const key = data.parsePeriod(p);
   const k = RELIABILITY_BANDS.find(b => b !== 'all' && b === key);
-  if (!k) throw new Error(`Part of the day must be one of: ${ALL_DAY_LABEL}, ${RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b as keyof typeof PERIOD_LABELS]).join(', ')}.`);
+  if (!k) throw inputError(`Part of the day must be one of: ${ALL_DAY_LABEL}, ${RELIABILITY_BANDS.filter(b => b !== 'all').map(b => PERIOD_LABELS[b as keyof typeof PERIOD_LABELS]).join(', ')}.`);
   return k;
 }
 const liveWeeks = (m: { thisWeek: { from: string; to: string } | null; lastWeek: { from: string; to: string } | null }) => ({ thisWeek: m.thisWeek, lastWeek: m.lastWeek });
