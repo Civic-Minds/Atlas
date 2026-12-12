@@ -292,6 +292,21 @@ export function withTimetableFirst<S extends { first: string | null }>(span: S |
   return { ...span, first: serviceClock(first) };
 }
 
+/**
+ * CIV-5164 (Atlas-Internal#1595): a span's last trip from the published timetable, the last start of the day, where it is later
+ * than the one the route figures read (King County E Line weekday southbound: its rows stop counting at 8 PM, while its trips run
+ * until 3:52 AM, the last one passing 100th St at 4:09 AM). A last said by the hour is replaced by a start in or after that hour.
+ * Night-before starts written as 0:xx are earlier than any last, so they never stand in.
+ */
+export function withTimetableLast<S extends { last: string | null }>(span: S | null, last: number | null): S | null {
+  if (!span || span.last == null || last == null) return span;
+  const during = span.last.startsWith(DURING_HOUR);
+  const hour = during ? serviceClockMinutes(span.last.slice(DURING_HOUR.length).replace(/ hour( after midnight)?$/, '')) : null;
+  const given = during ? (hour == null ? null : hour + (span.last.endsWith(' after midnight') ? MINUTES_PER_DAY : 0)) : serviceClockMinutes(span.last);
+  if (given == null || (during ? last < given : last <= given)) return span;
+  return { ...span, last: serviceClock(last) };
+}
+
 export function serviceSpan(r: RouteRows) {
   const runs = routeRuns(r.rows as never, undefined);
   if (!runs) return null;
