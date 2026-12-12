@@ -21,7 +21,6 @@ export {
   expiredFeedCheckHistory,
   stopRouteNoTripsNotice,
   NO_ROUTE_SHAPE_NOTICE,
-  BOOKING_REQUIRED_NOTICE,
   EXPIRED_FEED_EXPLANATION,
 } from './noticeCopy/routeCardNotices';
 export {

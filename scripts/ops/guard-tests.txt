@@ -14,12 +14,14 @@ mcp/directionFirst-1576.test.ts
 mcp/docsMethods.test.ts
 mcp/historyTwoDates-4791.test.ts
 mcp/liveGaps-1594.test.ts
+mcp/noRiderFraming.test.ts
 mcp/overnightFirst-1581.test.ts
 mcp/ownFigureNote-4501.test.ts
 mcp/questionsLateLimit-4735.test.ts
 mcp/round3Tools-4418.test.ts
 mcp/routesByHoursFirst-2284.test.ts
 mcp/serverTools-4239.test.ts
+mcp/stampedVersion-5152.test.ts
 mcp/stationPlatforms-4982.test.ts
 mcp/stopFrequencyRouteNotHere-2330.test.ts
 mcp/stopNowCardGap-4975.test.ts
@@ -165,6 +167,7 @@ src/__tests__/liveParityGuard.test.ts
 src/__tests__/liveStates.test.tsx
 src/__tests__/mapPillHeight-4910.test.ts
 src/__tests__/mcpSetupApps.test.ts
+src/__tests__/noSteadyWording-4688.test.ts
 src/__tests__/numberFirstGuard.test.ts
 src/__tests__/oneFrame.test.ts
 src/__tests__/previewAgencyPages.test.ts

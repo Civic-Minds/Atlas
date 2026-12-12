@@ -101,7 +101,7 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     // CIV-1320: title and description are the page's own words. Local only (CIV-1704): not indexed or in the sitemap.
     path: PLANNERS_PATH,
     title: tabTitle(PAGE_NAMES.planners),
-    description: 'Atlas shows how often transit really runs, across every agency in a region, on one map.',
+    description: 'Atlas shows how often transit is scheduled to run, across every agency in a region, on one map.',
     indexable: false,
     gate: 'planners',
     prerender: true,
@@ -174,7 +174,7 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
   {
     path: FEATURE_ROUTES.bustangConnections,
     title: tabTitle('Bustang Connections'),
-    description: 'How long riders wait for a local bus after each Bustang arrival.',
+    description: 'How long until a local route’s next departure after each Bustang arrival.',
     indexable: false,
     gate: 'researchApps',
   },
