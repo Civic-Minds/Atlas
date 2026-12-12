@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **Atlas Studio's AI tools never give a share of routes over 100%**: a route with no frequency in a part of the day could count as meeting the bar while not counting as running, giving "177 of the 176".
 - **Atlas Studio's standards check says when a period fails by the map's rule though its typical wait passes**: HSR 6's PM peak (every 20 min, but only until 6:18 PM) read as a mistaken fail against "every 30"; the answer now says the map keeps it only at every 60 and why ([#1563](https://github.com/Transit-Atlas/Atlas-Internal/issues/1563))
 - **The map's key is now one pill, as tall as About Atlas and the other pills beside it**: only its colour bar matched before, so the white card around it stood taller; any extra key line sits in a small card above.
 - **Atlas Studio's coverage answer explains which metros it lists**: it counted 48 Canadian metros but listed 10 with no reason given, and its rule read "20% covered at 30 min and 0% at 15 min"; it now gives both counts and says the rule in plain words ([#1572](https://github.com/Transit-Atlas/Atlas-Internal/issues/1572))
