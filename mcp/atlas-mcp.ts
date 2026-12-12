@@ -24,7 +24,7 @@ import '../shared/agencyShowsMac';
 }
 import { createInterface } from 'node:readline';
 import { initializeResult, runTool, toolCallResult } from './rpc';
-import { MCP_PRODUCT_NAME } from '../../shared/pageNames';
+import { MCP_PRODUCT_NAME } from '../shared/pageNames';
 
 // Anything an imported module prints must not reach stdout, which is the protocol channel.
 console.log = (...args: unknown[]) => console.error(...args);

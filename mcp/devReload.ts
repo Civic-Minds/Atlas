@@ -10,7 +10,7 @@
  */
 import { spawn, execFileSync, type ChildProcess } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { MCP_PRODUCT_NAME } from '../../shared/pageNames';
+import { MCP_PRODUCT_NAME } from '../shared/pageNames';
 
 export const RELOAD_CHILD_ENV = 'ATLAS_MCP_CHILD';
 const POLL_MS = Number(process.env.ATLAS_MCP_RELOAD_POLL_MS) || 30_000;

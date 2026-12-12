@@ -8,8 +8,8 @@ const { withScheduleWarning, withoutCredit } = await import('./toolHelpers');
 describe('closest guesses carry no feed credit (#1591)', () => {
   it('leaves the credit off a guessed answer and keeps it on one that uses the agency', async () => {
     const h = withScheduleWarning({
-      guess: async () => withoutCredit({ result: '"West Coast Express" matches no agency here; these are the closest.', matches: [{ agency: 'NCSU Wolfline' }] }),
-      used: async () => ({ result: '"Kingston Transit" matches one agency.', matches: [{ agency: 'Kingston Transit' }] }),
+      guess: async (_a: Record<string, unknown>) => withoutCredit({ result: '"West Coast Express" matches no agency here; these are the closest.', matches: [{ agency: 'NCSU Wolfline' }] }),
+      used: async (_a: Record<string, unknown>) => ({ result: '"Kingston Transit" matches one agency.', matches: [{ agency: 'Kingston Transit' }] }),
     });
     expect(await h.guess({})).not.toHaveProperty('credit');
     expect(await h.used({})).toMatchObject({ credit: expect.stringContaining('Kingston Transit') });
