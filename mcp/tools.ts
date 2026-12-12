@@ -382,7 +382,7 @@ export const handlers: Record<string, (args: Args) => unknown | Promise<unknown>
         // CIV-4734: the route card's own direction and branch lines beside the grade (cardLinesNote says which measure is which).
         const cardLines = cardLinesFor(r, p, cardContext, stopName);
         // CIV-4789: where branches share a stretch, its stops, its combined frequency and each branch's own, with no stop asked for.
-        const branchShared = await branchSharedFor(r, p, branchSource);
+        const branchShared = await branchSharedFor(r, p, branchSource, cardContext);
         return { ...data.periodForAnswer(figure), ...(cardLines.length ? { cardLines } : {}), ...(branchShared.length ? { branchShared } : {}) };
       })),
       branchSharedNote: MCP_ANSWER_NOTES.branchShared,
