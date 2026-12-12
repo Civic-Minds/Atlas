@@ -85,7 +85,13 @@ export const MCP_ANSWER_NOTES = {
   // buses_needed
   nowDay: (day: string, figuresName: string) => `It's ${day} there now, but Atlas Studio's ${figuresName} are for a weekday.`,
   olderSchedule: (feed: string) => `These figures come from an older schedule file (${feed}) than the newest one on this Mac.`,
-  targets: (vehicles: string) => `Atlas Studio works ${vehicles} out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes. For any other frequency, say Atlas has no figure; don't work one out yourself.`,
+  targets: (vehicles: string) => `Atlas Studio works ${vehicles} out only for ${headwayEveryList(STUDIO_TARGETS, 'comma')} minutes. For any other frequency, say Atlas has no figure; don't work one out yourself. If the person asks for an estimate anyway, or you give a bound such as "more than" one of these figures, say in the same sentence that it is yours, not Atlas's.`,
+  // #1586 (CIV-4236 S3): the typical wait sat unlabelled beside the grade ("every 20 min" → "every 60 min", waitMinutes "20 → 31"),
+  // and an answer gave "every 20 to every 30". The words travel with the figures.
+  changeTypicalWait: (before: number | string, after: number | string) => `typical wait ${before} → ${after} min`,
+  // #1586 (CIV-4236 H2): History's newest schedule, read the older way, is named so on its own row where today's map row
+  // follows it (504 midday: Nov 2026 "every 5–10", today "every 10"), so the two figures aren't swapped.
+  historyOlderRow: (label: string) => `${label} (read the older way; see olderReading)`,
   // CIV-4418 round 1 (B6): an assistant added Kingston's routes one by one and called the sum Atlas's.
   busesHowToRead: (vehicles: string) => `Every count here is of ${vehicles}; the field names say "Buses" for every mode. 'scheduledNow' is ${vehicles} on these routes at the middle of the period; 'neededAtCurrentFrequency' is ${vehicles} needed at each pattern's own frequency (running time plus layover, divided by the minutes between ${vehicles}, rounded up once for the group). Where branches share a middle section, a target is for that middle, and its trips go to the branches in their current shares ('WithBranchesEven' splits them evenly). Trips to and from the garage are not in schedules and not counted. 'runningMinutesAllPatterns' and 'layoverMinutesAllPatterns' add up every direction and branch of the group (short turns left out), so they are not one round trip: never divide them by a frequency to check or replace a count. Atlas gives no total across groups: asked to add them up, count each group once (routes listed together in routesSharingBuses share the same ${vehicles}, so never add them route by route) and say the total is your sum, not an Atlas figure.`,
 
