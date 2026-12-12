@@ -6,6 +6,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 
 ## [Unreleased]
 
+- **History shows no figure for a part of the day the map calls Irregular**: History read the slowest stored figure across a route's rows and skipped the map's checks, so MBTA 29 on weekday late nights read every 79 min in History while the map read Irregular; History's figures now match the map's.
 - **A route card calls a line's buses evenly spaced only by the same test a stop uses**: a line every 12 min with one 21-minute gap counted as even on the card but not at its stops; about 2% of card rows now read uneven where one gap is 1.6 to 1.75 times the usual wait
 - **Route cards leave off a row in a part of the day when its buses don't run then**: Yakima 2's "to City Hall", a short trip that runs only from 6:00 to 6:45 AM, showed an empty figure at midday and in the PM peak
 - **Atlas Studio's live vehicle answers say when a vehicle's next stop is several stops past the last one it was seen passing**: TTC 504 car 4632 read Shaw St passed, King & Bay next, 12 stops on, as if they were next to each other; and a vehicle the Live map wasn't listing showed with no number ([#1593](https://github.com/Transit-Atlas/Atlas-Internal/issues/1593))
