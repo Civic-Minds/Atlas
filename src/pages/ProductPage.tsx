@@ -8,7 +8,7 @@ import { coverageAgenciesText } from '../../shared/rules/coverage';
 import { redistributionExcludedSlugs } from '../../shared/rules/redistribution';
 import { countOf } from '../../shared/overflowText';
 import { appsForStudioPage } from '../../shared/mcpTestTally';
-import FeatureCard, { featureCardAsset, featureCardColours, FeatureCardText } from '../components/FeatureCard';
+import FeatureCard, { FEATURE_CARD_LIST, featureCardAsset, featureCardColours, FeatureCardText } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
@@ -57,7 +57,7 @@ export default function ProductPage({ product }: { product: keyof typeof PRODUCT
   return (
     <PageShell variant="wide">
       <PageHero title={title} subtitle={PRODUCT_SUBHEADINGS[product]} intro={copy.intro} />
-      <div className="grid gap-5 py-16 sm:py-20">
+      <div className={`${FEATURE_CARD_LIST} py-16 sm:py-20`}>
         {copy.cards.map((card, i) => {
           const href = cardLink(card);
           return (

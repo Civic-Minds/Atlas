@@ -2,7 +2,7 @@ import PageShell from '../components/ui/PageShell';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { PAGE_NAMES } from '../../shared/pageNames';
 import { ATLAS_INTRO_TEXT, RESEARCHERS_COPY } from '../../shared/noticeCopy';
-import FeatureCard, { featureCardAsset, featureCardColours } from '../components/FeatureCard';
+import FeatureCard, { FEATURE_CARD_LIST, featureCardAsset, featureCardColours } from '../components/FeatureCard';
 import RequestDemoCard from '../components/RequestDemoCard';
 import { DataSourceSection, PageHero } from '../components/FeaturePageSections';
 
@@ -26,7 +26,7 @@ export default function ResearchersPage() {
 
       <PageHero title={PAGE_NAMES.researchers} intro={ATLAS_INTRO_TEXT} picture={featureCardAsset('hero')} boldIntro />
 
-      <div className="grid gap-5 py-16 sm:py-20">
+      <div className={`${FEATURE_CARD_LIST} py-16 sm:py-20`}>
         {/* History is beta only (FEATURES.history); no picture yet. */}
         <FeatureCard title={cards.history.title} color={cHistory} picture={null} beta={cards.history.beta}>
           <p>{cards.history.text}</p>

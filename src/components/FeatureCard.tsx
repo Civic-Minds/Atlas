@@ -8,6 +8,10 @@ import type { FeatureCardCopy } from '../../shared/noticeCopy';
  * (civ-1709, civ-1721, civ-1768) still import it from here; remove once they merge. */
 export const featureTint = cardTint;
 
+/** CIV-5207: a run of feature cards, one per row at full width; every page with feature cards (the product pages, Planners,
+ * Researchers, About) lays them out with this, so their cards are one size. */
+export const FEATURE_CARD_LIST = 'grid gap-5';
+
 /** A picture in the feature cards' folder (CIV-1801: one helper for the planners and researchers pages). */
 export const featureCardAsset = (name: string) => `/assets/planners/${name}`;
 

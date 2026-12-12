@@ -80,18 +80,9 @@ describe('About product cards trial (CIV-5108)', () => {
     expect(screen.getByRole('heading', { name: aboutProductsHeading(shown) })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Understand the network beyond the route map.' })).toBeNull();
     expect(screen.getAllByRole('link', { name: 'Try Atlas' })).toHaveLength(2);
-    expect(container.querySelectorAll('section[aria-labelledby="products-heading"] img.theme-light-only')).toHaveLength(shown);
+    expect(container.querySelectorAll('section[aria-labelledby="products-heading"] picture.theme-light-only')).toHaveLength(shown);
     // The clip starts as its poster, a still, until the page has loaded.
     expect(container.querySelector('img[src="/assets/about/atlas-zoom-out-light.webp"]')).not.toBeNull();
     expect(container.querySelector('video')).toBeNull();
-  });
-
-  it('?productCards=small keeps the cards at today\'s size, each with a small picture', () => {
-    withSearch('?productCards=small');
-    const { container } = render(<AboutPage />);
-    withSearch('');
-    const pictures = container.querySelectorAll('section[aria-labelledby="products-heading"] img.theme-light-only');
-    expect(pictures.length).toBeGreaterThan(0);
-    for (const img of pictures) expect(img.className).toContain('w-28');
   });
 });

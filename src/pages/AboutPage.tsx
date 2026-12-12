@@ -14,7 +14,7 @@ import { newestResearch } from '../data/research';
 import { useHeadwayTiers } from '../hooks/useHeadwayTiers';
 import { DOCS_PATH } from '../../shared/pagePaths';
 import { aboutProductsHeading, ATLAS_MAP_ONE_LINE, MAP_LINK, PRODUCT_SUBHEADINGS, ABOUT_CLOSER_HEADING, ABOUT_HEADLINE, ABOUT_QUESTIONS, ABOUT_RESEARCH_HEADING, AI_ASSISTANT_COPY, ATLAS_INTRO_TEXT, ATLAS_MAP_SUMMARY, READ_HOW_ATLAS_WORKS, EXPLORE_RESEARCH_LABEL, WHAT_ATLAS_SHOWS_LABEL } from '../../shared/noticeCopy';
-import FeatureCard, { featureCardAsset } from '../components/FeatureCard';
+import FeatureCard, { FEATURE_CARD_LIST, featureCardAsset, featureCardColours } from '../components/FeatureCard';
 
 /** "Explore our research" (Ryan) shows the newest research, so a new page appears here without editing this one (CIV-1205). */
 const KEEP_LOOKING_COUNT = 3;
@@ -32,16 +32,16 @@ const QUESTIONS = ABOUT_QUESTIONS.map((q, i) => ({ ...q, Icon: QUESTION_ICONS[i]
  * CIV-5108 (Ryan: "thought we were gonna put some product/feature cards above the xplore our reserach", and of the Where /
  * When / How often cards: "This here is weak ngl"): what Atlas is, as one card per product with a real picture of it and a
  * link, in place of those cards; and the hero's picture as a short loop of the map zooming out (Ryan: "like the vid we took for
- * linkedin"). A dev-only trial on ?productCards until Ryan picks it; words from Editorial (CIV-4304). ?productCards=small
- * shows them at today's card size with a small picture (Ryan: "I was thinking maybe normal size cards but idk u tell me
- * should we see how both look firs"), so either can ship.
+ * linkedin"). A dev-only trial on ?productCards until Ryan picks it; words from Editorial (CIV-4304).
+ * CIV-5207 (Ryan, on the card sizes: "Holy up  these pics are not the same size as the product pahe cards", "I meant
+ * cards"): each product is the product pages' own card (FeatureCard), at their size, never a copy of it
+ * (aboutProductCards-5207 checks).
  */
-const productCardsTrial = (): 'full' | 'small' | null => {
-  if (ATLAS_MODE !== 'dev' || typeof location === 'undefined') return null;
+const productCardsTrial = (): boolean => {
+  if (ATLAS_MODE !== 'dev' || typeof location === 'undefined') return false;
   // A dev-only trial switch, not a map link key (urlSchema), so it is read here and never written.
   const params = new URLSearchParams(location.search);
-  const value = params.has('productCards') ? params.get('productCards') : null;
-  return value === null ? null : value === 'small' ? 'small' : 'full';
+  return params.has('productCards');
 };
 
 /**
@@ -54,16 +54,13 @@ const heroClipTrial = (): string => {
   return params.get('heroClip') === 'day' ? HERO_CLIPS.day : HERO_CLIPS.zoom;
 };
 
-/** The product cards, each shown where its product is (FEATURES), with a real screenshot of it (CIV-5116). */
+/** The product cards, each shown where its product is (FEATURES), with a real screenshot of it (CIV-5116; FeatureCardPicture's desktop and phone files). */
 const PRODUCT_CARDS = [
   { show: true, title: PAGE_NAMES.map, line: ATLAS_MAP_ONE_LINE, link: MAP_LINK, href: HOME_PATH, picture: '/assets/cards/map-route' },
   { show: FEATURES.live, title: PAGE_NAMES.liveProduct, line: PRODUCT_SUBHEADINGS.live, link: `See ${PAGE_NAMES.liveProduct}`, href: FEATURE_ROUTES.liveProduct, picture: '/assets/cards/live' },
   { show: FEATURES.studio, title: PAGE_NAMES.studioProduct, line: PRODUCT_SUBHEADINGS.studio, link: `See ${PAGE_NAMES.studioProduct}`, href: FEATURE_ROUTES.studioProduct, picture: '/assets/cards/studio' },
-  { show: FEATURES.aiAssistant, title: PAGE_NAMES.aiAssistant, line: PRODUCT_SUBHEADINGS.mcp, link: `See ${PAGE_NAMES.aiAssistant}`, href: FEATURE_ROUTES.mcpProduct, picture: `${featureCardAsset('card-mcp-ask')}-desktop` },
+  { show: FEATURES.aiAssistant, title: PAGE_NAMES.aiAssistant, line: PRODUCT_SUBHEADINGS.mcp, link: `See ${PAGE_NAMES.aiAssistant}`, href: FEATURE_ROUTES.mcpProduct, picture: featureCardAsset('card-mcp-ask') },
 ];
-
-/** One row on a wide screen, however many products are shown. */
-const PRODUCT_COLUMNS: Record<number, string> = { 1: 'sm:grid-cols-1', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' };
 
 /** True while the box is wider inside than out: only then is the story row a scroller worth a keyboard stop. */
 function useOverflows<T extends HTMLElement>() {
@@ -88,6 +85,7 @@ export default function AboutPage() {
   const stories = useOverflows<HTMLDivElement>();
   const productCards = productCardsTrial();
   const products = PRODUCT_CARDS.filter(c => c.show);
+  const productColours = featureCardColours(tiers, products.map(() => false));
   return (
     <PageShell variant="wide">
 
@@ -97,19 +95,18 @@ export default function AboutPage() {
           title={ABOUT_HEADLINE}
           intro={ATLAS_MAP_SUMMARY}
           picture={productCards ? heroClipTrial() : '/assets/about/atlas-routes-toronto'}
-          clip={productCards !== null}
+          clip={productCards}
           actions={FEATURES.researchApps && <AppLink to={FEATURE_ROUTES.research} className="inline-flex h-11 items-center rounded-full border border-[var(--border-primary)] px-5 text-sm font-bold text-[var(--text-primary)] hover:bg-[var(--bg-btn-hover)]">{EXPLORE_RESEARCH_LABEL}</AppLink>}
         />
 
         {productCards ? <section className="py-16 sm:py-20" aria-labelledby="products-heading">
           <h2 id="products-heading" className="max-w-2xl text-balance text-3xl font-black tracking-tight sm:text-4xl">{aboutProductsHeading(products.length)}</h2>
-          <div className={`mt-10 grid gap-5 sm:grid-cols-2 ${PRODUCT_COLUMNS[products.length] ?? ''}`}>
+          <div className={`mt-10 ${FEATURE_CARD_LIST}`}>
             {products.map(({ title, line, link, href, picture }, i) => (
-              <Card key={title} tone={{ tint: tiers[i % tiers.length].color }} padding="regular" picture={picture} pictureSize={productCards} className="flex flex-col">
-                <h3 className={CARD_TITLE}>{title}</h3>
-                <p className="mt-2 flex-1 text-base leading-7 text-[var(--text-secondary)]">{line}</p>
-                <div className="mt-4"><ArrowLink href={href}>{link}</ArrowLink></div>
-              </Card>
+              <FeatureCard key={title} title={title} color={productColours[i]} picture={picture} flip={i % 2 === 1}>
+                <p>{line}</p>
+                <ArrowLink href={href}>{link}</ArrowLink>
+              </FeatureCard>
             ))}
           </div>
         </section> : <section className="py-16 sm:py-20" aria-label={WHAT_ATLAS_SHOWS_LABEL}>

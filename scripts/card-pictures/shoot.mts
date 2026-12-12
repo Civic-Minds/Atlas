@@ -1,5 +1,5 @@
 // Marketing card pictures (CIV-5116, Ryan: real screenshots): the real app with its UI showing, at 1200x900 (4:3),
-// device scale factor 2, light and dark. Written as webp to public/assets/cards/<name>-<theme>.webp (needs cwebp).
+// device scale factor 2, light and dark. Written as webp to public/assets/cards/<name>-desktop-<theme>.webp, plus a 640px <name>-phone-<theme>.webp (FeatureCardPicture's files, CIV-5207; needs cwebp).
 //
 // Usage: with the 5182 dev server up (Live and Studio are on there),
 //   ATLAS_URL=http://localhost:5182 CARDS=map-route,live,studio ../_tools/run-heavy.sh --shots npx tsx scripts/card-pictures/shoot.mts <work-dir>
@@ -32,7 +32,8 @@ for (const theme of ['light', 'dark'] as const) for (const [name, path] of Objec
   await page.waitForTimeout(3000);
   const png = `${WORK}/${name}-${theme}.png`;
   await page.screenshot({ path: png });
-  execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', `${OUT}/${name}-${theme}.webp`]);
+  execFileSync('cwebp', ['-quiet', '-q', '82', png, '-o', `${OUT}/${name}-desktop-${theme}.webp`]);
+  execFileSync('cwebp', ['-quiet', '-q', '80', '-resize', '640', '0', png, '-o', `${OUT}/${name}-phone-${theme}.webp`]);
   await ctx.close();
 }
 await b.close();
