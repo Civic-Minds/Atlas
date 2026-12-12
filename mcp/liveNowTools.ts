@@ -51,7 +51,7 @@ const NOW_MEANING = {
   stopsInOrder: "Each direction's stops in order along its longest pattern, first to last: use it to say whether a stop is before or after a bunched or gapped stretch. otherPatterns counts its branches and short turns, which share most of these stops.",
   stopNames: "Each bunchedNow, gappedNow and noneSeen stretch lists every stop in it, in order (stopNames): a stop is inside the stretch when it is in that list. A stretch on a branch or short turn can hold stops that stopsInOrder doesn't.",
   vehicles: `vehiclesNow counts the vehicles on this direction now, as the Live map's route card counts them; standingNow, of the vehicles seen on it, those that haven't moved in ${NOW_RECENT_MIN} minutes (at a terminal, held, out of service).`,
-  vehiclesWhere: `Where each vehicle on this direction is now, front of the line first (by how close each is to the end of its own trip's line, so a branch or short turn that ends elsewhere mixes in by that measure): the last stop it was seen passing in the last ${NOW_WINDOW_MIN} minutes and how many minutes ago (passedMinAgo), and its number and stop as the Live map's vehicle card shows them (nextStop for the card's "${NEXT_STOP_LABEL}", atStop for "${AT_STOP_LABEL}"; left out when the feed gives none). standing: it hasn't moved in ${NOW_RECENT_MIN} minutes. Atlas gives a passing time only for that last stop: asked when a vehicle passed any other stop, say Atlas has no time for it rather than estimate one (#2217). Each vehicle is under the direction the Live map's card gives its trip, so a car that has just turned at a terminal is at the back of its new direction; the list can differ by one or two from vehiclesNow while cars turn.`,
+  vehiclesWhere: `Where each vehicle on this direction is now, front of the line first (by how close each is to the end of its own trip's line, so a branch or short turn that ends elsewhere mixes in by that measure): the last stop it was seen passing in the last ${NOW_WINDOW_MIN} minutes and how many minutes ago (passedMinAgo), and its number and stop as the Live map's vehicle card shows them (nextStop for the card's "${NEXT_STOP_LABEL}", atStop for "${AT_STOP_LABEL}"; left out when the feed gives none or the map doesn't show the vehicle now). stopsNotSeenPassed: how many of the line's stops lie between the last stop passed and that next stop, which Atlas didn't see it pass: say the next stop is that many stops on, never that it comes right after the last stop passed. standing: it hasn't moved in ${NOW_RECENT_MIN} minutes. Atlas gives a passing time only for that last stop: asked when a vehicle passed any other stop, say Atlas has no time for it rather than estimate one (#2217). Each vehicle is under the direction the Live map's card gives its trip, so a car that has just turned at a terminal is at the back of its new direction; the list can differ by one or two from vehiclesNow while cars turn.`,
   gapsNow: "The gaps between this direction's vehicles now, in the Live map's route card's own words (\"live 3–5 min\"): how long ago the vehicle ahead passed the spot where the one behind is. Missing when too few were measured. This is the vehicles' spacing along the line, not a verdict: whether gaps are too far apart or bunched comes from bunchedNow and gappedNow, measured where vehicles pass stops.",
   lastHalfHour: `Every gap at every stop in the last ${NOW_WINDOW_MIN} minutes, and the shares bunched and gapped.`,
 };
@@ -324,12 +324,14 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const directionCounts = (xs: Placed[]) => ({ vehiclesNow: xs.length, standingNow: xs.filter(x => !x.moving).length });
     const vehiclesWhere = (d: (typeof r.directions)[number]) => listed(d).map(x => {
       const m = mapVehicles.get(x.vehicleId);
-      const name = m ? vehicleCardName({ id: m.id, vehicleLabel: m.vehicleLabel ?? null }, GENERIC_VEHICLE) : null;
+      // CIV-5162 (#1593): a vehicle the map's reader doesn't list now still has its number, from its own recorded id.
+      const name = vehicleCardName({ id: m?.id ?? x.vehicleId, vehicleLabel: m?.vehicleLabel ?? null }, GENERIC_VEHICLE);
       const stop = m?.nextStop?.trim();
       return {
         ...(name ? { vehicle: name } : {}),
         lastStopPassed: x.stop, ...(x.passedAt != null ? { passedMinAgo: Math.max(0, Math.round((now - x.passedAt) / 60)) } : {}),
         ...(stop ? (m!.atStop ? { atStop: stop } : { nextStop: stop }) : {}),
+        ...(stop && 'stopsNotSeenPassed' in x && x.stopsNotSeenPassed ? { stopsNotSeenPassed: x.stopsNotSeenPassed } : {}),
         ...(x.moving ? {} : { standing: true }),
       };
     });
