@@ -40,7 +40,8 @@ import { networkCountAnswer, networkCountFrom } from '../shared/liveNetworkCount
 import { fleetNetworkText } from '../shared/studioWording';
 import { MCP_ANSWER_NOTES } from './answerNotes';
 
-const NOW_SOURCE = "Atlas Live's recordings of where each vehicle was, one reading a minute, over the last half hour: gaps are measured from when vehicles passed stops, not guessed from speed.";
+import { PRODUCT_NAMES } from '../shared/pageNames';
+const NOW_SOURCE = `${PRODUCT_NAMES.live}'s recordings of where each vehicle was, one reading a minute, over the last half hour: gaps are measured from when vehicles passed stops, not guessed from speed.`;
 /** What each part of a route_now answer means. */
 const WENT_PAST_MEANING = "Stops a vehicle was seen before and after, but not passing, since the last vehicle seen there (#1573): it went another way (a diversion) or its readings there were lost. Atlas can't tell which; don't call these a gap or say no vehicle came. Each stretch lists its stops in stopNames. They are left out of gappedNow, noneSeen and longestWait.";
 const NOW_MEANING = {
@@ -216,7 +217,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       scheduleUsed: period ? `${day}, ${periodWithHours(period)}` : `${day}, overnight: no scheduled gaps, so nothing is called gapped`,
       sides: sidesOut,
       definitions: {
-        arrivals: "The agency's own live predictions for when each vehicle reaches this stop in the next hour, as Atlas Live's stop card shows them (inMin from now, at the agency's local time). Predictions, not guarantees.",
+        arrivals: `The agency's own live predictions for when each vehicle reaches this stop in the next hour, as ${PRODUCT_NAMES.live}'s stop card shows them (inMin from now, at the agency's local time). Predictions, not guarantees.`,
         gapsMin: 'The minutes between one predicted arrival and the next on the same route at this stop. kind: bunched under the bunched cut-off, gapped over the gapped cut-off times the scheduled gap at this stop, else even. Where the stop has no scheduled gap, only a bunched gap has a kind.',
         bunched: bunchedText(cutoffs.bunchedWithinMin),
         gapped: gappedText(cutoffs.gappedFactor),
@@ -224,7 +225,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
         ...(custom.length ? { cutoffs: 'Bunched and gapped here use the cut-offs asked for; say so beside each figure.' } : {}),
       },
       note: MCP_ANSWER_NOTES.stopNowReading,
-      source: "The agency's live trip predictions, read by Atlas Live.",
+      source: `The agency's live trip predictions, read by ${PRODUCT_NAMES.live}.`,
     };
   },
   // CIV-3207: the agency's vehicles out right now across its whole network, Studio Fleet's "In service now" and "Not on a

@@ -5,10 +5,12 @@
  */
 
 /** The MCP protocol versions the servers answer to, newest first; a client asking for another gets the newest. */
+import { MCP_SERVER_TITLE } from '../shared/pageNames';
+
 export const PROTOCOL_VERSIONS = ['2025-06-18', '2025-03-26', '2024-11-05'] as const;
 
 export const SERVER_NAME = 'atlas-studio';
-export const SERVER_TITLE = 'Atlas Studio';
+export const SERVER_TITLE = MCP_SERVER_TITLE;
 
 /** The answer to initialize, for the version the client asked for. */
 export function initializeResult(requested: string | undefined, version: string, instructions: string) {
