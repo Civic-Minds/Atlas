@@ -100,6 +100,7 @@ scripts/mcp/cardLinesDirection-4792.test.ts
 scripts/mcp/directionFirst-1576.test.ts
 scripts/mcp/docsMethods.test.ts
 scripts/mcp/historyTwoDates-4791.test.ts
+scripts/mcp/liveGaps-1594.test.ts
 scripts/mcp/overnightFirst-1581.test.ts
 scripts/mcp/ownFigureNote-4501.test.ts
 scripts/mcp/questionsLateLimit-4735.test.ts

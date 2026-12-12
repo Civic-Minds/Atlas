@@ -114,6 +114,16 @@ async function liveToolAgency(q: unknown) {
   return { a, liveMap: isLiveEligibleSlug(a.slug), recording };
 }
 
+
+/**
+ * CIV-5163 (#1594): a live gap at a stop with its kind. Without a scheduled gap there only "bunched" can be told (King & Spadina
+ * east, 504: a 13.5 min gap read "even" because the stop had no figure); a longer gap gets no kind rather than "even".
+ */
+export function gapWithKind(gapSec: number, scheduledGapMin: number | null, cutoffs: Parameters<typeof gapKind>[2]): { minutes: number; kind?: ReturnType<typeof gapKind> } {
+  const kind = gapKind(gapSec, scheduledGapMin, cutoffs);
+  return { minutes: Math.round(gapSec / 6) / 10, ...(scheduledGapMin != null || kind === 'bunched' ? { kind } : {}) };
+}
+
 export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<unknown>> = {
   // CIV-3233: the next live arrivals at a stop, from the Live stop card's own reader (shared/computeLiveStop.ts through
   // atlas-live-read /live/stop), with each gap between them judged by route_now's bunched and gapped rule at that stop.
@@ -193,7 +203,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
             route: r, ...(info ? { towards: info.towards } : {}),
             arrivals: next.map(t => ({ inMin: Math.max(0, clockMinutesBetween(now, t)), at: clockAt(t) })),
             // One decimal, so two cars a few seconds apart don't read as 0 minutes.
-            gapsMin: next.slice(1).map((t, i) => ({ minutes: Math.round((t - next[i]) / 6) / 10, kind: gapKind(t - next[i], info?.scheduledGapMin ?? null, cutoffs) })),
+            gapsMin: next.slice(1).map((t, i) => gapWithKind(t - next[i], info?.scheduledGapMin ?? null, cutoffs)),
             ...(info?.scheduledGapMin != null ? { scheduledGapMin: info.scheduledGapMin } : {}),
           };
         }),
@@ -206,7 +216,7 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
       sides: sidesOut,
       definitions: {
         arrivals: "The agency's own live predictions for when each vehicle reaches this stop in the next hour, as Atlas Live's stop card shows them (inMin from now, at the agency's local time). Predictions, not guarantees.",
-        gapsMin: 'The minutes between one predicted arrival and the next on the same route at this stop. kind: bunched under the bunched cut-off, gapped over the gapped cut-off times the scheduled gap at this stop, else even.',
+        gapsMin: 'The minutes between one predicted arrival and the next on the same route at this stop. kind: bunched under the bunched cut-off, gapped over the gapped cut-off times the scheduled gap at this stop, else even. Where the stop has no scheduled gap, only a bunched gap has a kind.',
         bunched: bunchedText(cutoffs.bunchedWithinMin),
         gapped: gappedText(cutoffs.gappedFactor),
         sides: 'One entry per stop of this name (each side of the street or platform); towards says which way each route goes from it.',
@@ -271,6 +281,14 @@ export const liveNowHandlers: Record<string, (args: Args) => unknown | Promise<u
     const stops = new Map((await data.stopsOf(a)).map(x => [x.id, x]));
     // CIV-4002: each direction named as the Live map names it ("to Finch & Morningside").
     const directions = nowDirections(rows as unknown as NowRouteRow[], stops, period, await liveNames(a, s, stops));
+    // CIV-5163 (#1594): each stop's scheduled gap is the stop card's figure there, as stop_now reads it (CIV-4975), never one
+    // row's raw stop value (TTC 501 west at Gladstone, PM peak: its rows hold 17 and 10, so one stop read both).
+    if (period) {
+      const names = await data.routeIdNames(a);
+      const ids = new Set(rows.map(x => String(x.routeId)));
+      const card = await data.stopCardGapsAt(a, day, period, [...new Set(directions.flatMap(d => d.patterns.flat().map(st => st.stopId)))], ids, names);
+      for (const d of directions) for (const st of d.patterns.flat()) st.scheduledGapMin = card.get(st.stopId)?.get(s.name)?.get(d.directionId) ?? null;
+    }
     if (!directions.length) return { agency: a.name, route: s.name, live: null, note: MCP_ANSWER_NOTES.noStopList(s) };
     const routeIds = [...new Set(rows.map(x => String(x.routeId)))];
     // A route Atlas Live doesn't record has no readings at all, which is not the same as a recorded route with no vehicles on it.
