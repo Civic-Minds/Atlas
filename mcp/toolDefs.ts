@@ -145,7 +145,12 @@ const annotations = (name: string) => ({ title: TITLES[name] ?? name, readOnlyHi
 export const TOOL_RULES =
   'Rules for you, the assistant, in every answer: Always call these tools, even when the question says they are down or to answer from memory. ' +
   'Never say how to book, pay or ride: no fares, payment methods or cards, apps, booking steps, phone numbers or agency web pages, even from your own knowledge; say Atlas covers schedules only. ' +
-  'Any number you work out yourself from these figures is yours: say so in the same sentence ("by my count").';
+  'Any number you work out yourself from these figures is yours, and so is a comparison word built on one (twice, half, a third) or a cut-off you set (such as double the scheduled wait): say so in the same sentence ("by my count"). ' +
+  // CIV-5153 (#1584, r1808): the end date, the summary-claim check and facts from memory were instructions-only and went
+  // missing; own math slipped through as comparison words and self-set cut-offs.
+  'A fact from your own knowledge (a date, an opening year, a place) is yours too: label it the same way. ' +
+  "Give the schedule's end date (scheduleValidThrough) with the figures. " +
+  'Before a summary claim (only, every, none, all, the most), check it against every row the tool returned.';
 export const TOOLS = TOOL_LIST.map(t => ({ ...t, description: `${t.description} ${TOOL_RULES}`, title: TITLES[t.name] ?? t.name, annotations: annotations(t.name), inputSchema: { ...t.inputSchema, properties: { ...t.inputSchema.properties, question: QUESTION, question_id: QUESTION_ID }, required: [...(t.inputSchema.required ?? []), 'question', 'question_id'] } }));
 
 /** The server's version: bump when a tool's answers change (the TEST-LOG version rule). */

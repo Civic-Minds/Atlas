@@ -44,6 +44,11 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: Near you listed 8 routes out to 500 m at King & Bay at midday, including night buses that weren't running; the stop card's list already followed this rule.
   - Source: [decision log](2026-12.md) (2026-12-01, CIV-3338; 2026-12-03, CIV-3356)
 
+- **A route card row is hidden in a period where it has no trips of its own**
+  - What: a route card row whose own trips leave none of its stops in the period, and which would show nothing beside its name, is left off the card for that period (Yakima 2 "to City Hall", 6:00 to 6:45 AM only, is gone at midday and PM peak). Card only.
+  - Why: the row showed an empty figure; "Irregular" would suggest some service runs when none does.
+  - Source: [decision log](2026-12.md#2026-12-11--a-route-card-row-is-hidden-in-a-period-where-it-has-no-trips-of-its-own-civ-5144) (2026-12-11, CIV-5144, picked 1)
+
 - **A stop card lists a route only in periods it stops there, and never gives a figure from the all-day one**
   - What: on the stop card and in the MCP's stop answer, a destination row none of whose patterns has trips at the stop in the picked period is left off; if no route stops there, the card says "No routes stop here from …". The Shared stretch line and Atlas Studio's combined stop figure read the stop's own figure for the period only, never the all-day figure. Rows that stay keep their number, but a row whose stop has no figure for the period has no number and reads its trips and their hours ("2 trips from 9–11 AM", the route card's kept-row words; Ryan 2026-12-04, CIV-3966), or "Irregular" (CIV-3136's no-number word) where it has no trips by hour, never the stop's all-day figure or the route card's in its place (CIV-3966, #2153: NJ Transit 113 to New York Parkway Exp, morning only, read "every 17" at midday). A row stays where leaving it off would change or drop a real Shared stretch line. About 47,000 rows removed at 269 agencies; about 1,800 Shared stretch lines at 55 agencies change or go, all of them built from the all-day figure.
   - Why: cards listed routes at hours they don't stop, at the all-day figure (Wichita, Maple and Osage, late: routes 22, 16 and 26 "every 30" with no bus after 11 PM), and Atlas Studio said VTA 23 comes every 15 min late at night on 2 trips.
@@ -118,6 +123,10 @@ Current rules on this topic: what each does, why, and where it came from. Check 
   - Why: Ryan: "For the 504 why do some destinations now have a route like 504C but then below it none".
   - Source: [decision log](2026-11.md#2026-11-26--a-row-without-a-letter-shows-the-plain-route-number-beside-a-lettered-row-civ-3036-1871) (2026-11-26, CIV-3036)
 
+- **Bangor's destinations come from the route's full name**
+  - What: where an agency sets `headsignFromLongName` (Bangor), a code destination reads the place in the route's full name ("to Capehart" for "Route A - Capehart"), a loop reads no destination, and a stop number leading a destination goes ("to Transit Center").
+  - Why: the feed has no headsigns and names its stops by code, so the route's full name is the only place name it has.
+  - Source: Ryan, 2026-12-11, "1 and next?" ([decision log](2026-12.md), CIV-5143)
 - **A list's range keeps the card's one-gap note**
   - What: where a route list shows a range and the card row at its slow end names one gap, the list keeps the note after the range: AC Transit 60 weekday AM peak reads "every 26–45 min, with one 45 min gap", as the card does. "From"/"until" words still drop (the rule above).
   - Why: the list read "every 26–45 min" beside a card saying "every 26 min, with one 45 min gap".
