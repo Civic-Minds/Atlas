@@ -13,6 +13,7 @@ import { BUNCHED_DEPARTURE_MINUTES } from '../../shared/combinedService';
 import { NIGHT_HOURS_LABEL } from '../../shared/nightService';
 import { ALONG_ROUTE_METRES } from '../../shared/rules/limits';
 import { PAGE_NAMES } from '../../shared/pageNames';
+import { longDate } from '../../shared/dateText';
 
 /** CIV-4728 (W4): Live's one name in every note, from the shared page names, never typed. */
 const LIVE = PAGE_NAMES.liveProduct;
@@ -22,6 +23,12 @@ interface NamedRoute { name: string; mode: string }
 const routeAndMode = (r: NamedRoute) => `${r.name} (${r.mode.toLowerCase()})`;
 
 export const MCP_ANSWER_NOTES = {
+  // CIV-5153 (#1584): the API connector drops the server instructions, so the end-date rule rides beside the date in every
+  // answer (r1808: 35 of 124 answers gave it). A dated end reads as the site's "Runs until" date; an undated one says so.
+  giveEndDate: (end: string) => longDate(end)
+    ? `Give the schedule's end date with the figures, in the same answer: the schedule runs until ${longDate(end)}.`
+    : `Say with the figures that the agency's schedule gives ${end}.`,
+
   // list_agencies
   noRegion: (reg: string) => `Atlas has no agency in a state or province named "${reg}". Give its full name or its short form, such as "Ontario" or "ON".`,
   filterAgencies: 'Filter by name or city, region or country to list them.',
@@ -29,6 +36,10 @@ export const MCP_ANSWER_NOTES = {
   agencyInRouteNames: (query: unknown, agencies: readonly string[]) => `No agency is named "${query}". It appears in route names at these agencies, so it may be a service run by one of them: ${agencies.join(', ')}.`,
   operatorRuns: (operator: string, members: readonly string[]) => `${operator} runs ${members.join(' and ')}; Atlas lists each as its own agency.`,
   firstAgenciesShown: 'First 40 shown; narrow the filter for the rest.',
+
+  // CIV-5153 ride-alongs (r1808 L5, CC2): what a Live stop's typical figure measures, so it isn't read as something else.
+  typicalDelayMin: 'typicalDelayMin is the typical (median) delay of every departure counted at the stop, late or not: not the delay of late departures only.',
+  typicalGapMin: 'typicalGapMin is the typical (median) recorded gap behind the vehicle ahead, from the recordings: Atlas gives no scheduled gap here.',
 
   // find_route
   findRoute: 'Call the other tools with the agency and route exactly as listed here. When more than one could be meant, ask which.',
@@ -249,7 +260,7 @@ export const MCP_ANSWER_NOTES = {
    */
   tripsOutsidePeriods: (times: readonly string[], from: string, to: string) =>
     `Includes ${times.length} ${times.length === 1 ? 'trip' : 'trips'} leaving outside Atlas's periods (${from} to ${to} the next morning), at ${joinList([...times])}; stop and route figures read the periods only, so they count ${times.length} fewer.`,
-  tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour needs at least two trips. ${TRIP_TIME_ONE_WAY}`,
+  tripTime: (TRIP_TIME_ONE_WAY: string) => `Scheduled minutes from leaving the first stop to arriving at the second; an hour with fewer than two trips has no figure and is left out of byHour, so a missing hour can still have a trip. ${TRIP_TIME_ONE_WAY}`,
   tripDepartures: 'Departures from the first stop on trips that go on to the second.',
 
   // list_agencies and find_route (#1192): an on-demand-only service, with zones but no fixed routes
