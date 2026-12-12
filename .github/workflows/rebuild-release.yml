@@ -867,6 +867,14 @@ jobs:
           path: tmp/rebuild-state
           retention-days: 14
 
+      - name: Clear a stale automation/reprocess-metadata branch
+        # CIV-5176: a workflow edit on main since the branch's last run makes GitHub refuse the pull request push.
+        if: always() && steps.stamps.outcome == 'success'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/clear-stale-automation-branch.sh automation/reprocess-metadata
+
       # main is protected, so the stamps go in as a small pull request.
       - name: Open or update the reprocess metadata pull request
         id: reprocess-pr
@@ -1087,6 +1095,14 @@ jobs:
         id: agency-pages-release
         if: inputs.start_at != 'promote'
         run: echo "id=$(node -p "require('./shared/data/agency-pages.json').releaseId")" >> "$GITHUB_OUTPUT"
+
+      - name: Clear a stale automation/agency-pages branch
+        # CIV-5176: a workflow edit on main since the branch's last run makes GitHub refuse the pull request push.
+        if: inputs.start_at != 'promote'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/clear-stale-automation-branch.sh automation/agency-pages
 
       - name: Open agency pages pull request
         id: agency-pages-pr
