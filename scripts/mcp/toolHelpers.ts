@@ -148,9 +148,17 @@ export async function withAgencyScheduleEnd(result: unknown, args: Args): Promis
   return a ? { ...result, scheduleValidThrough: validThrough(a) } : result;
 }
 
+/** #1591: answers that use no agency's data (find_route's closest guesses), so they carry no feed credit. */
+const UNCREDITED = new WeakSet<object>();
+export const withoutCredit = <T extends object>(answer: T): T => { UNCREDITED.add(answer); return answer; };
+
 /** Every tool's answer, with the schedule-ending warning (CIV-2081) and any credit a feed publisher requires (#1694). */
 export function withScheduleWarning<T extends Record<string, (args: Args) => unknown | Promise<unknown>>>(handlers: T): T {
-  return Object.fromEntries(Object.entries(handlers).map(([name, h]) => [name, async (args: Args) => withFeedCredits(scheduleEndsSoon(await withAgencyScheduleEnd(await h(args), args)))])) as T;
+  return Object.fromEntries(Object.entries(handlers).map(([name, h]) => [name, async (args: Args) => {
+    const raw = await h(args);
+    const out = scheduleEndsSoon(await withAgencyScheduleEnd(raw, args));
+    return raw && typeof raw === 'object' && UNCREDITED.has(raw) ? out : withFeedCredits(out);
+  }])) as T;
 }
 export const SOURCE = "Atlas's published schedule data for this agency.";
 
