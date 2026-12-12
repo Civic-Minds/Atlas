@@ -117,6 +117,17 @@ export interface DirectionSpan {
  * stop; the last trip leaves its first stop earlier, so lastAtLineStop gives that figure beside it. Empty for a one-direction route.
  */
 /**
+ * CIV-5174 (Atlas-Internal#1606): a direction's breaks read from its timetable starts, where its first or last came from them: its
+ * rows can't see those trips, so their breaks leave out the gaps around them (Kingston 2 "to Bus Terminal": trips at 4:42 AM,
+ * 7:30 PM, 10:57 PM and 11:54 PM; its row saw only two, so it named 7:42-10:57 PM and not 4:42 AM-7:30 PM). A break is a run of
+ * one or more clock hours with no start, from the start before it to the start after it, as the rows' breaks are drawn.
+ */
+export function startBreaks(starts: readonly number[]): string[] {
+  const t = [...starts].sort((a, b) => a - b);
+  return t.slice(1).flatMap((b, i) => (Math.floor(b / 60) - Math.floor(t[i] / 60) >= 2 ? [`${serviceClock(t[i])}–${serviceClock(b)}`] : []));
+}
+
+/**
  * CIV-5164 (#1595): a direction the card gives no heading (Kingston 2: two null directions) is named by where its trips go, in the
  * card's "to X" words, where all its rows go to one place; null otherwise.
  */
@@ -155,7 +166,8 @@ export function directionSpansFor(r: Pick<RouteRows, 'rows'> & Partial<RouteRows
       .sort((a, b) => b.last - a.last)[0];
     const atStop = best ? nameOf(best.stop) : null;
     return {
-      direction: labels.get(d) ?? towardsOf(rows), first: span?.first ?? null, last: span?.last ?? null, breaks: span?.breaks ?? [],
+      direction: labels.get(d) ?? towardsOf(rows), first: span?.first ?? null, last: span?.last ?? null,
+      breaks: span && rowSpan && (span.first !== rowSpan.first || span.last !== rowSpan.last) && !startsMayBeNightTail(starts) ? startBreaks(starts) : span?.breaks ?? [],
       from: origin ? nameOf(origin) : null,
       ...(best && atStop ? { lastAtLineStop: { stop: atStop, time: serviceClock(best.last) } } : {}),
     };
