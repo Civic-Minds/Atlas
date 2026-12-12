@@ -111,10 +111,10 @@ export const LOADING_LABEL = 'Loading…';
  */
 // N146 mode-not-covered (CIV-4697; first drafted as N135, which main gave the map-spot question): a dimmed Live or History tab, tapped; the cities that have it are listed under it.
 export const modeNotCoveredText = (mode: string) => `${mode} doesn’t cover this area. These cities have it.`;
-// N136 agency-no-live-or-history: the agency panel when the agency is in neither.
-export const AGENCY_NO_LIVE_OR_HISTORY = 'Live and History don’t cover this agency.';
-// N137 agency-history-coverage: the agency panel's History line ("History covers 45 routes from 2015 to 2025.").
-export const historyCoversText = (routes: string, years: string) => `History covers ${routes}${years ? ` ${years}` : ''}.`;
+// N136 agency-no-live-or-history: the agency panel when the agency is in neither (moved word for word; a rewording is with Ryan, CIV-4697).
+export const AGENCY_NO_LIVE_OR_HISTORY = 'No live or history data available for this agency yet.';
+// N137 agency-history-coverage: the agency panel's History line (moved word for word; a rewording is with Ryan, CIV-4697).
+export const historyCoversText = (routes: string, years: string) => `Historical frequency data available for ${routes} ${years}.`;
 // N138 no-local-stop-within: a Bustang stop with no local stop near it.
 export const noLocalStopWithinText = (metres: number) => `No local stop within ${metresText(metres)}.`;
 // N139 bustang-pick-departure: the Bustang card before a departure is picked.
