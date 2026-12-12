@@ -55,8 +55,6 @@ export const KNOWN_COPIES: Record<string, Partial<Record<RuleKind, number>>> = {
   // CIV-4868: +2 for --accent light and dark, now ACCENT_COLOUR in colours.ts (map paint's copies in stopStyle.ts went);
   // cssColourParity.test.ts keeps the stylesheet's values equal to the shared ones.
   'src/styles/index.css': { 'colour-copy': 43 },
-  // CIV-4875: not rule values: the story's [age, agencies] counts, two of which happen to be all scale numbers.
-  'shared/freeChildFares.ts': { 'scale-array': 2 },
   // CIV-4885: the context layer's density and income ramps and its no-data grey, one-use palettes.
   'src/utils/contextLayer.ts': { 'colour': 3 },
   // CIV-4885: the map export's own paper palette, light and dark.

@@ -26,7 +26,7 @@ export interface EditorialDraft extends Pick<ResearchEntry, 'href' | 'Icon' | 'k
 export const RESEARCH_DRAFTS: readonly EditorialDraft[] = import.meta.env.DEV ? RESEARCH_EDITORIAL_DRAFTS : [];
 
 /** On the dev server with no Atlas-Editorial checkout: the /research index says the drafts aren't loaded. */
-export const DRAFTS_NOT_LOADED: boolean = import.meta.env.DEV && EDITORIAL_DRAFTS_MISSING;
+export const DRAFTS_NOT_LOADED: boolean = import.meta.env.DEV === true && EDITORIAL_DRAFTS_MISSING;
 
 /** The Overnight panel's props: what App hands the Night map view (CIV-929, CIV-998). */
 export interface NightPanelProps {

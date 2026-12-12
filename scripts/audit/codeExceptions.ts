@@ -205,6 +205,7 @@ export const AGENCY_LIST_FILES: ReadonlySet<string> = new Set([
   "src/apps/live/components/branchStripModel.ts",
   "src/apps/live/components/delayHeatModel.ts",
   "src/apps/live/components/routeStripModel.ts",
+  "src/apps/researchDrafts.ts",
   "src/components/Interval/CardFigureRow.tsx",
   "src/components/Interval/RouteDirectionRow.tsx",
   "src/components/Interval/map/PageMapLayer.tsx",
