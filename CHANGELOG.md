@@ -7,6 +7,7 @@ See [CHANGELOG_ARCHIVE.md](CHANGELOG_ARCHIVE.md) for earlier history.
 ## [Unreleased]
 
 - **Atlas Studio's late-stop list covers every part of the day again when one part is asked about**: it listed only that part's stops, so assistants called stops late "in the evening only" that are late at midday too.
+- **Atlas Studio's right-now answers no longer call a stop a long wait when vehicles have gone past it**: Hamilton's B-Line read a 24-minute wait at Queenston at Nash though a bus had since passed stops beyond it; stops vehicles went around (a diversion or lost readings) are now listed apart ([#1573](https://github.com/Transit-Atlas/Atlas-Internal/issues/1573))
 - **Live's agency weeks are 7 days again, and every route reads the same week**: TTC's this week and last week each showed 8 days sharing Dec 4, because two routes with early cars out on a day the recordings hadn't reached yet started their weeks a day later
 - **Live counts a route's Saturdays and Sundays when they were recorded fully**: the TTC 504's Sundays were dropped as bad recording days because they were held to weekdays, and its Sunday service starts later; each weekend day is now held to the other one of its kind
 - **Atlas Studio's AI tools give a route's trip time over its main pattern, as the Live page does**: the 501 Queen read a 19-minute scheduled trip, the average of every short and partial trip, against the Live page's 29 ([#1557](https://github.com/Transit-Atlas/Atlas-Internal/issues/1557))
