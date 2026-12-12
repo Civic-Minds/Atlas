@@ -55,7 +55,7 @@ const periodHours = (key: PeriodKey): string => {
 };
 
 export const PLANNERS_COPY = {
-  intro: 'See how often every route runs, at every hour, across every agency in the region. It’s built for agency planners, consultants and city and regional staff.',
+  intro: 'See how often every route is scheduled to run, at every hour, across every agency in the region. It’s built for agency planners, consultants and city and regional staff.',
   cards: {
     frequency: { title: 'See Frequency, Not Just Routes', text: `Every route is coloured by how often it comes, ${headwayEveryList(PUBLIC_TIER_MAXES)} min, or less often. Pick a frequency and only the routes that meet it stay on the map — so you can check your network against your own standard.` },
     // Ryan: "Probably need to be edited later ngl"; the text is unchanged for now.

@@ -72,6 +72,7 @@ scripts/__tests__/agencyLinkCheck.test.ts
 scripts/__tests__/aptSkipsMicrosoftSource.test.ts
 scripts/__tests__/atlasMcp.test.ts
 scripts/__tests__/batchCheckWorkflow.test.ts
+scripts/__tests__/checkNoDrafts-5082.test.ts
 scripts/__tests__/clearStaleAutomationBranch-5176.test.ts
 scripts/__tests__/coverageGridWorkflow.test.ts
 scripts/__tests__/dailyDeployCron.test.ts
@@ -121,6 +122,7 @@ scripts/__tests__/siteOrigins-4864.test.ts
 scripts/__tests__/studioDrift.test.ts
 scripts/__tests__/studioLiveRun.test.ts
 scripts/__tests__/workerCheckWorkflow.test.ts
+scripts/__tests__/workerMergeCheck-5075.test.ts
 scripts/__tests__/workflowsCheckOutAtlasInternal-4572.test.ts
 scripts/audit/audit-live-state.test.ts
 scripts/audit/find-expired-feed-links.test.ts
@@ -186,8 +188,6 @@ src/__tests__/studio.test.tsx
 src/__tests__/studioRouteRightNow.test.tsx
 src/__tests__/thousandsCommaGuard.test.ts
 src/__tests__/viewLoadingPill.test.tsx
-src/apps/__tests__/AirportStory.test.tsx
-src/apps/__tests__/FrequentServiceStory.test.tsx
 src/apps/__tests__/failedAgenciesPill.test.ts
 src/apps/live/components/__tests__/civ3159ChartParity.test.ts
 src/apps/live/components/__tests__/liveGlossary.test.tsx
